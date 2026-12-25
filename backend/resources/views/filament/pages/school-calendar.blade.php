@@ -99,19 +99,6 @@
                 <x-filament::button color="gray" size="sm" wire:click="nextMonth">Next →</x-filament::button>
                 <span style="margin-left:10px;font-size:18px;font-weight:700;color:#0F1E3D;">{{ $monthLabel }}</span>
             </div>
-
-            <form wire:submit="addEvent" style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
-                <input type="text" wire:model="eventTitle" placeholder="Event title..." class="sms-cal-input" required />
-                <select wire:model="eventType" class="sms-cal-input">
-                    <option value="event">Event</option>
-                    <option value="exam">Exam</option>
-                    <option value="ptm">PTM</option>
-                    <option value="sports">Sports</option>
-                    <option value="annual_function">Annual Function</option>
-                </select>
-                <input type="date" wire:model="eventDate" class="sms-cal-input" required />
-                <x-filament::button type="submit" size="sm">+ Add Event</x-filament::button>
-            </form>
         </div>
 
         <div class="sms-cal-card">
@@ -138,11 +125,76 @@
                             <div class="sms-cal-pill-holiday" title="{{ $h->title }}">{{ $h->title }}</div>
                         @endforeach
                         @foreach ($dayEvents as $e)
-                            <div class="sms-cal-pill-event" title="{{ $e->title }}">{{ $e->title }}</div>
+                            <button
+                                type="button"
+                                wire:click="openEditEvent({{ $e->id }})"
+                                class="sms-cal-pill-event"
+                                style="display:block;width:100%;text-align:left;border:none;cursor:pointer;"
+                                title="Click to edit or delete: {{ $e->title }}"
+                            >
+                                {{ $e->title }}
+                            </button>
                         @endforeach
                     </div>
                 @endfor
             </div>
         </div>
     </div>
+
+    @if ($editModalOpen)
+        <div style="position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,0.55);padding:16px;">
+            <div style="background:#ffffff;border-radius:16px;padding:24px;width:100%;max-width:540px;box-shadow:0 20px 50px rgba(15,30,61,0.25);">
+                <h3 style="font-size:18px;font-weight:700;color:#0F1E3D;margin:0 0 16px 0;">
+                    Edit / Delete Event
+                </h3>
+
+                <form wire:submit="updateEvent">
+                    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px;">
+                        <div>
+                            <label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px;">Event Title</label>
+                            <input type="text" wire:model="editTitle" required style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px 12px;font-size:13px;color:#0f172a;" />
+                        </div>
+                        <div>
+                            <label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px;">Event Type</label>
+                            <select wire:model="editEventType" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px 12px;font-size:13px;color:#0f172a;">
+                                <option value="event">Event</option>
+                                <option value="exam">Exam</option>
+                                <option value="ptm">PTM</option>
+                                <option value="sports">Sports</option>
+                                <option value="annual_function">Annual Function</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px;">Start Date</label>
+                            <input type="date" wire:model="editStartDate" required style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px 12px;font-size:13px;color:#0f172a;" />
+                        </div>
+                        <div>
+                            <label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px;">End Date</label>
+                            <input type="date" wire:model="editEndDate" required style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px 12px;font-size:13px;color:#0f172a;" />
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom:16px;">
+                        <label style="display:block;font-size:12px;font-weight:600;color:#475569;margin-bottom:4px;">Description</label>
+                        <textarea wire:model="editDescription" rows="3" style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px 12px;font-size:13px;color:#0f172a;"></textarea>
+                    </div>
+
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                        <x-filament::button color="danger" type="button" wire:click="deleteEvent">
+                            Delete Event
+                        </x-filament::button>
+                        <div style="display:flex;gap:10px;">
+                            <x-filament::button color="gray" type="button" wire:click="closeEditModal">
+                                Cancel
+                            </x-filament::button>
+                            <x-filament::button type="submit">
+                                Update Event
+                            </x-filament::button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
 </x-filament-panels::page>

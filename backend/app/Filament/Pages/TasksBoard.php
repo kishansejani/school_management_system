@@ -4,8 +4,14 @@ namespace App\Filament\Pages;
 
 use App\Models\Task;
 use App\Models\User;
+use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Grid;
 use Illuminate\Support\Facades\Auth;
 
 class TasksBoard extends Page
@@ -20,35 +26,60 @@ class TasksBoard extends Page
 
     protected string $view = 'filament.pages.tasks-board';
 
-    public string $newTitle = '';
-
-    public string $newPriority = 'medium';
-
-    public ?string $newDueDate = null;
-
-    public ?int $newAssignedTo = null;
-
-    public function createTask(): void
+    protected function getHeaderActions(): array
     {
-        if (trim($this->newTitle) === '') {
-            return;
-        }
+        return [
+            Action::make('new_task')
+                ->label('New Task')
+                ->icon('heroicon-o-plus')
+                ->modalHeading('Create New Task')
+                ->modalSubmitActionLabel('Create Task')
+                ->modalWidth('2xl')
+                ->form([
+                    Grid::make(2)
+                        ->schema([
+                            TextInput::make('title')
+                                ->label('Task Title')
+                                ->required()
+                                ->maxLength(255),
+                            Select::make('priority')
+                                ->label('Priority')
+                                ->options([
+                                    'low' => 'Low',
+                                    'medium' => 'Medium',
+                                    'high' => 'High',
+                                ])
+                                ->default('medium')
+                                ->required(),
+                            DatePicker::make('due_date')
+                                ->label('Due Date'),
+                            Select::make('assigned_to')
+                                ->label('Assign To')
+                                ->options(fn () => User::when(Auth::user()?->school_id, fn ($q, $sid) => $q->where('school_id', $sid))->pluck('name', 'id')->toArray())
+                                ->default(fn () => Auth::id())
+                                ->searchable(),
+                            Textarea::make('description')
+                                ->label('Description')
+                                ->rows(3)
+                                ->columnSpanFull(),
+                        ]),
+                ])
+                ->action(function (array $data): void {
+                    $user = Auth::user();
+                    Task::create([
+                        'school_id' => $user->school_id ?? 1,
+                        'created_by' => $user->id,
+                        'assigned_to' => $data['assigned_to'] ?? $user->id,
+                        'title' => trim($data['title']),
+                        'description' => $data['description'] ?? null,
+                        'status' => 'todo',
+                        'priority' => $data['priority'] ?? 'medium',
+                        'due_date' => $data['due_date'] ?? null,
+                    ]);
 
-        $user = Auth::user();
-        Task::create([
-            'school_id' => $user->school_id ?? 1,
-            'created_by' => $user->id,
-            'assigned_to' => $this->newAssignedTo ?: $user->id,
-            'title' => trim($this->newTitle),
-            'status' => 'todo',
-            'priority' => $this->newPriority,
-            'due_date' => $this->newDueDate ?: null,
-        ]);
-
-        $this->newTitle = '';
-        $this->newDueDate = null;
-
-        Notification::make()->title('Task Created')->success()->send();
+                    Notification::make()->title('Task Created')->success()->send();
+                }),
+        ];
     }
 
     public function moveTask(int $taskId, string $status): void
@@ -80,7 +111,6 @@ class TasksBoard extends Page
             'todo' => $all->where('status', 'todo'),
             'inProgress' => $all->where('status', 'in_progress'),
             'done' => $all->where('status', 'done'),
-            'users' => User::when(Auth::user()?->school_id, fn ($q, $sid) => $q->where('school_id', $sid))->pluck('name', 'id'),
         ];
     }
 }

@@ -33,6 +33,11 @@ class SchoolResource extends Resource
         return Auth::user()?->hasRole(UserRole::SuperAdmin) ?? false;
     }
 
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
     public static function form(Schema $schema): Schema
     {
         return SchoolForm::configure($schema);
@@ -47,7 +52,6 @@ class SchoolResource extends Resource
     {
         return [
             'index' => ListSchools::route('/'),
-            'create' => CreateSchool::route('/create'),
             'edit' => EditSchool::route('/{record}/edit'),
         ];
     }

@@ -83,17 +83,6 @@
             </div>
         </div>
 
-        <form wire:submit="createTask" class="sms-task-form">
-            <input type="text" wire:model="newTitle" placeholder="Add a new task..." class="sms-task-input" style="flex:1;min-width:220px;" required />
-            <select wire:model="newPriority" class="sms-task-input">
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-            </select>
-            <input type="date" wire:model="newDueDate" class="sms-task-input" />
-            <x-filament::button type="submit">+ New Task</x-filament::button>
-        </form>
-
         <div class="sms-kanban-grid">
             @foreach ([
                 ['title' => 'To do', 'items' => $todo, 'next' => 'in_progress', 'nextLabel' => 'Start'],

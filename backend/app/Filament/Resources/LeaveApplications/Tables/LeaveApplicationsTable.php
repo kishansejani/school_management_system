@@ -3,10 +3,9 @@
 namespace App\Filament\Resources\LeaveApplications\Tables;
 
 use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
-use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -16,14 +15,22 @@ class LeaveApplicationsTable
     {
         return $table
             ->columns([
-                TextColumn::make('student.id')
-                    ->searchable(),
-                TextColumn::make('teacher.id')
-                    ->searchable(),
-                TextColumn::make('applicant_user_id')
-                    ->numeric()
+                TextColumn::make('student.first_name')
+                    ->label('Student')
+                    ->formatStateUsing(fn ($record) => $record->student?->full_name ?? '-')
+                    ->searchable(['first_name', 'last_name'])
                     ->sortable(),
+                TextColumn::make('teacher.user.name')
+                    ->label('Teacher')
+                    ->placeholder('-')
+                    ->searchable(),
+                TextColumn::make('applicant.name')
+                    ->label('Applicant')
+                    ->placeholder('-')
+                    ->searchable(),
                 TextColumn::make('leave_type')
+                    ->label('Leave Type')
+                    ->badge()
                     ->searchable(),
                 TextColumn::make('start_date')
                     ->date()
@@ -32,11 +39,12 @@ class LeaveApplicationsTable
                     ->date()
                     ->sortable(),
                 TextColumn::make('document_path')
-                    ->searchable(),
+                    ->label('Document')
+                    ->formatStateUsing(fn ($state) => $state ? 'Uploaded' : '-')
+                    ->badge()
+                    ->color(fn ($state) => $state ? 'success' : 'gray'),
                 TextColumn::make('status')
                     ->badge(),
-                IconColumn::make('escalated_to_principal')
-                    ->boolean(),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()

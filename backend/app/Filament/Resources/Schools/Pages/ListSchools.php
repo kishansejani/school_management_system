@@ -19,7 +19,6 @@ class ListSchools extends ListRecords
     {
         return [
             ...$this->getImportExportActions(),
-            CreateAction::make(),
         ];
     }
 
