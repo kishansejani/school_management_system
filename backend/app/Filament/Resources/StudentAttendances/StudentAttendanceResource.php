@@ -18,7 +18,9 @@ class StudentAttendanceResource extends Resource
 {
     protected static ?string $model = StudentAttendance::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentCheck;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Attendance & Tasks';
 
     public static function form(Schema $schema): Schema
     {

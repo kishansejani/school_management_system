@@ -18,7 +18,9 @@ class LibraryBookResource extends Resource
 {
     protected static ?string $model = LibraryBook::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBookOpen;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Exams & Library';
 
     public static function form(Schema $schema): Schema
     {

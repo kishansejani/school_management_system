@@ -59,9 +59,19 @@ class FeePaymentController extends Controller
         $validated = $request->validate([
             'payment_id' => ['required', 'exists:payments,id'],
             'gateway_payment_id' => ['required', 'string', 'max:120'],
+            'razorpay_signature' => ['nullable', 'string'],
         ]);
 
         $payment = Payment::findOrFail($validated['payment_id']);
+
+        if (! empty($validated['razorpay_signature'])) {
+            $config = app(\App\Services\ThemeService::class)->getRazorpayConfig($payment->school_id);
+            $secret = $config['razorpay_key_secret'] ?? '';
+            $expected = hash_hmac('sha256', $payment->gateway_order_id . '|' . $validated['gateway_payment_id'], $secret);
+            if (! hash_equals($expected, $validated['razorpay_signature'])) {
+                return response()->json(['message' => 'Invalid Razorpay signature.'], 422);
+            }
+        }
 
         if ($payment->status === 'paid') {
             return response()->json(['message' => 'Payment already verified.', 'data' => $payment]);

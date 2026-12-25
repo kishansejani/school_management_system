@@ -18,7 +18,9 @@ class ExaminationResource extends Resource
 {
     protected static ?string $model = Examination::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Exams & Library';
 
     public static function form(Schema $schema): Schema
     {

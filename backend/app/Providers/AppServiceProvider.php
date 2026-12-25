@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Services\TenantContext;
 use App\Services\ThemeService;
+use Filament\Actions\Action;
 use Filament\Tables\Table;
 use Illuminate\Support\ServiceProvider;
 
@@ -22,7 +23,15 @@ class AppServiceProvider extends ServiceProvider
                 ->paginated([10, 20, 50, 100])
                 ->defaultPaginationPageOption(10)
                 ->reorderableColumns()
-                ->deferColumnManager(false);
+                ->deferColumnManager(false)
+                ->striped()
+                ->pushHeaderActions([
+                    Action::make('print_pdf')
+                        ->label('PDF / Print')
+                        ->icon('heroicon-o-printer')
+                        ->color('gray')
+                        ->extraAttributes(['onclick' => 'window.print(); return false;']),
+                ]);
         });
     }
 }

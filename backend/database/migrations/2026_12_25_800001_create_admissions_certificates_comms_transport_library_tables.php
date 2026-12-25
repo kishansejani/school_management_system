@@ -86,29 +86,6 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        Schema::create('vehicles', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('school_id')->constrained('schools')->cascadeOnDelete();
-            $table->string('vehicle_number', 32);
-            $table->string('driver_name');
-            $table->string('driver_phone', 32)->nullable();
-            $table->unsignedSmallInteger('capacity')->default(40);
-            $table->boolean('is_active')->default(true);
-            $table->timestamps();
-        });
-
-        Schema::create('transport', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('school_id')->constrained('schools')->cascadeOnDelete();
-            $table->foreignId('vehicle_id')->constrained('vehicles')->cascadeOnDelete();
-            $table->string('route_name');
-            $table->json('stops')->nullable();
-            $table->decimal('monthly_fee', 10, 2)->default(0);
-            $table->foreignId('student_id')->nullable()->constrained('students')->nullOnDelete();
-            $table->string('pickup_stop')->nullable();
-            $table->timestamps();
-        });
-
         Schema::create('library_books', function (Blueprint $table) {
             $table->id();
             $table->foreignId('school_id')->constrained('schools')->cascadeOnDelete();
@@ -139,8 +116,6 @@ return new class extends Migration
     {
         Schema::dropIfExists('book_issues');
         Schema::dropIfExists('library_books');
-        Schema::dropIfExists('transport');
-        Schema::dropIfExists('vehicles');
         Schema::dropIfExists('messages');
         Schema::dropIfExists('notifications');
         Schema::dropIfExists('certificate_verifications');

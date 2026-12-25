@@ -24,30 +24,25 @@ class ThemeService
         'header_text_color',
         'default_theme_mode',
         'dark_mode_enabled',
-        'sidebar_menu_order',
     ];
 
-    public const DEFAULT_SIDEBAR_ORDER = [
-        'Dashboard',
-        'Academics',
-        'Students & Staff',
-        'Attendance & Leave',
-        'Fees & Accounting',
-        'Exams & Results',
-        'Communication',
-        'Settings',
+    public const RAZORPAY_KEYS = [
+        'razorpay_mode',
+        'razorpay_key_id',
+        'razorpay_key_secret',
+        'razorpay_webhook_secret',
     ];
 
     public const DEFAULT_THEME = [
-        'primary_color' => '#4F46E5',
-        'secondary_color' => '#0EA5E9',
+        'primary_color' => '#0F172A',
+        'secondary_color' => '#D97706',
         'accent_color' => '#10B981',
         'danger_color' => '#EF4444',
         'warning_color' => '#F59E0B',
         'info_color' => '#3B82F6',
         'success_color' => '#22C55E',
-        'sidebar_bg_color' => '#1E1B4B',
-        'sidebar_text_color' => '#FFFFFF',
+        'sidebar_bg_color' => '#FFFFFF',
+        'sidebar_text_color' => '#334155',
         'header_bg_color' => '#FFFFFF',
         'header_text_color' => '#0F172A',
         'default_theme_mode' => 'light',
@@ -60,7 +55,6 @@ class ThemeService
 
         return Cache::remember($cacheKey, 300, function () use ($schoolId) {
             $theme = self::DEFAULT_THEME;
-            $theme['sidebar_menu_order'] = self::DEFAULT_SIDEBAR_ORDER;
 
             if (Schema::hasTable('system_settings')) {
                 $system = SystemSetting::query()
@@ -70,9 +64,7 @@ class ThemeService
 
                 foreach ($system as $key => $value) {
                     if ($value !== null && $value !== '') {
-                        $theme[$key] = $key === 'sidebar_menu_order'
-                            ? (json_decode($value, true) ?: self::DEFAULT_SIDEBAR_ORDER)
-                            : $value;
+                        $theme[$key] = $value;
                     }
                 }
             }
@@ -86,9 +78,7 @@ class ThemeService
 
                 foreach ($school as $key => $value) {
                     if ($value !== null && $value !== '') {
-                        $theme[$key] = $key === 'sidebar_menu_order'
-                            ? (json_decode($value, true) ?: self::DEFAULT_SIDEBAR_ORDER)
-                            : $value;
+                        $theme[$key] = $value;
                     }
                 }
             }
@@ -106,12 +96,10 @@ class ThemeService
                 continue;
             }
 
-            $stored = $this->serializeValue($key, $value);
-
             SystemSetting::updateOrCreate(
                 ['key' => $key],
                 [
-                    'value' => $stored,
+                    'value' => is_bool($value) ? ($value ? '1' : '0') : (string) $value,
                     'group' => 'theme',
                 ]
             );
@@ -129,12 +117,10 @@ class ThemeService
                 continue;
             }
 
-            $stored = $this->serializeValue($key, $value);
-
             SchoolSetting::withoutGlobalScopes()->updateOrCreate(
                 ['school_id' => $schoolId, 'key' => $key],
                 [
-                    'value' => $stored,
+                    'value' => is_bool($value) ? ($value ? '1' : '0') : (string) $value,
                     'group' => 'theme',
                 ]
             );
@@ -143,6 +129,61 @@ class ThemeService
         Cache::forget('sms_theme_' . $schoolId);
 
         return $this->getThemeForSchool($schoolId);
+    }
+
+    public function getRazorpayConfig(?int $schoolId = null): array
+    {
+        $config = [
+            'razorpay_mode' => 'test',
+            'razorpay_key_id' => env('RAZORPAY_KEY_ID', ''),
+            'razorpay_key_secret' => env('RAZORPAY_KEY_SECRET', ''),
+            'razorpay_webhook_secret' => env('RAZORPAY_WEBHOOK_SECRET', ''),
+        ];
+
+        if (Schema::hasTable('system_settings')) {
+            $sys = SystemSetting::where('group', 'payment')->pluck('value', 'key')->toArray();
+            foreach ($sys as $k => $v) {
+                if ($v !== null && $v !== '') {
+                    $config[$k] = $v;
+                }
+            }
+        }
+
+        if ($schoolId !== null && Schema::hasTable('school_settings')) {
+            $sch = SchoolSetting::withoutGlobalScopes()
+                ->where('school_id', $schoolId)
+                ->where('group', 'payment')
+                ->pluck('value', 'key')
+                ->toArray();
+            foreach ($sch as $k => $v) {
+                if ($v !== null && $v !== '') {
+                    $config[$k] = $v;
+                }
+            }
+        }
+
+        return $config;
+    }
+
+    public function updateRazorpayConfig(?int $schoolId, array $attributes): void
+    {
+        foreach ($attributes as $key => $value) {
+            if (! in_array($key, self::RAZORPAY_KEYS, true)) {
+                continue;
+            }
+
+            if ($schoolId === null) {
+                SystemSetting::updateOrCreate(
+                    ['key' => $key],
+                    ['value' => (string) ($value ?? ''), 'group' => 'payment']
+                );
+            } else {
+                SchoolSetting::withoutGlobalScopes()->updateOrCreate(
+                    ['school_id' => $schoolId, 'key' => $key],
+                    ['value' => (string) ($value ?? ''), 'group' => 'payment']
+                );
+            }
+        }
     }
 
     public function toFilamentColors(?int $schoolId = null): array
@@ -156,18 +197,5 @@ class ThemeService
             'warning' => Color::hex($theme['warning_color']),
             'success' => Color::hex($theme['success_color']),
         ];
-    }
-
-    private function serializeValue(string $key, mixed $value): string
-    {
-        if ($key === 'sidebar_menu_order' && is_array($value)) {
-            return json_encode(array_values($value));
-        }
-
-        if (is_bool($value)) {
-            return $value ? '1' : '0';
-        }
-
-        return (string) $value;
     }
 }

@@ -18,7 +18,9 @@ class CircularResource extends Resource
 {
     protected static ?string $model = Circular::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMegaphone;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Calendar & Notices';
 
     public static function form(Schema $schema): Schema
     {

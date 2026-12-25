@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Services\ThemeService;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
@@ -23,9 +24,9 @@ class ThemeSettings extends Page implements HasForms
 
     protected static string|\UnitEnum|null $navigationGroup = 'Settings';
 
-    protected static ?string $navigationLabel = 'Theme & Color Codes';
+    protected static ?string $navigationLabel = 'Theme & Razorpay Settings';
 
-    protected static ?string $title = 'Theme & Color Code Settings';
+    protected static ?string $title = 'Theme, Color Codes & Payment Gateway';
 
     protected string $view = 'filament.pages.theme-settings';
 
@@ -41,9 +42,13 @@ class ThemeSettings extends Page implements HasForms
     public function mount(): void
     {
         $schoolId = Auth::user()?->school_id;
-        $theme = app(ThemeService::class)->getThemeForSchool($schoolId);
+        $service = app(ThemeService::class);
+        $state = array_merge(
+            $service->getThemeForSchool($schoolId),
+            $service->getRazorpayConfig($schoolId),
+        );
 
-        $this->form->fill($theme);
+        $this->form->fill($state);
     }
 
     public function form(Schema $schema): Schema
@@ -84,6 +89,32 @@ class ThemeSettings extends Page implements HasForms
                         Toggle::make('dark_mode_enabled')
                             ->label('Allow Light / Dark Mode Switcher'),
                     ]),
+                Section::make('Razorpay Payment Gateway (Test / Live)')
+                    ->description('Configure your Razorpay Key ID, Key Secret, and Webhook Secret for fee payments.')
+                    ->columns(2)
+                    ->schema([
+                        Select::make('razorpay_mode')
+                            ->label('Gateway Mode')
+                            ->options([
+                                'test' => 'Test Mode',
+                                'live' => 'Live Mode',
+                            ])
+                            ->default('test')
+                            ->required(),
+                        TextInput::make('razorpay_key_id')
+                            ->label('Razorpay Key ID (e.g. rzp_test_...)')
+                            ->maxLength(120),
+                        TextInput::make('razorpay_key_secret')
+                            ->label('Razorpay Key Secret')
+                            ->password()
+                            ->revealable()
+                            ->maxLength(120),
+                        TextInput::make('razorpay_webhook_secret')
+                            ->label('Razorpay Webhook Secret')
+                            ->password()
+                            ->revealable()
+                            ->maxLength(120),
+                    ]),
             ])
             ->statePath('data');
     }
@@ -93,15 +124,18 @@ class ThemeSettings extends Page implements HasForms
         $state = $this->form->getState();
         $user = Auth::user();
         $themeService = app(ThemeService::class);
+        $schoolId = ($user->hasRole(UserRole::SuperAdmin) && $user->school_id === null) ? null : $user->school_id;
 
-        if ($user->hasRole(UserRole::SuperAdmin) && $user->school_id === null) {
+        if ($schoolId === null) {
             $themeService->updateSystemTheme($state);
         } else {
-            $themeService->updateSchoolTheme($user->school_id, $state);
+            $themeService->updateSchoolTheme($schoolId, $state);
         }
 
+        $themeService->updateRazorpayConfig($schoolId, $state);
+
         Notification::make()
-            ->title('Theme & Color Codes Saved')
+            ->title('Theme & Razorpay Settings Saved')
             ->success()
             ->send();
 

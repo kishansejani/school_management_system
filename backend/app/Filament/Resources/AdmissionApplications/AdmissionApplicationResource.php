@@ -18,7 +18,9 @@ class AdmissionApplicationResource extends Resource
 {
     protected static ?string $model = AdmissionApplication::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentPlus;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Admissions & Certificates';
 
     public static function form(Schema $schema): Schema
     {

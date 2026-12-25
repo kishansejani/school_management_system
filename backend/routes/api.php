@@ -161,8 +161,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/messages', [CommunicationController::class, 'messages']);
         Route::post('/messages', [CommunicationController::class, 'sendMessage']);
 
-        // Phase 14: Transport & Library
-        Route::get('/transport', [TransportLibraryController::class, 'transportIndex']);
+        // Phase 14: Library
         Route::get('/library/books', [TransportLibraryController::class, 'libraryBooks']);
         Route::post('/library/issue', [TransportLibraryController::class, 'issueBook'])
             ->middleware('role:super_admin,school_admin');

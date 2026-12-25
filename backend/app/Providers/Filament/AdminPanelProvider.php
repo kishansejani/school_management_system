@@ -10,6 +10,7 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -44,8 +45,19 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarCollapsibleOnDesktop()
             ->defaultThemeMode($mode)
             ->darkMode((bool) ($defaultTheme['dark_mode_enabled'] ?? true))
+            ->navigationGroups([
+                NavigationGroup::make('Academics')->collapsible(),
+                NavigationGroup::make('Students & Staff')->collapsible(),
+                NavigationGroup::make('Attendance & Tasks')->collapsible(),
+                NavigationGroup::make('Calendar & Notices')->collapsible(),
+                NavigationGroup::make('Fees & Accounting')->collapsible(),
+                NavigationGroup::make('Exams & Library')->collapsible(),
+                NavigationGroup::make('Admissions & Certificates')->collapsible(),
+                NavigationGroup::make('Platform')->collapsible(),
+                NavigationGroup::make('Settings')->collapsible(),
+            ])
             ->colors([
-                'primary' => Color::Indigo,
+                'primary' => Color::Slate,
             ])
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
@@ -84,16 +96,19 @@ class AdminPanelProvider extends PanelProvider
         background-color: var(--jc-primary) !important;
         border-color: var(--jc-primary) !important;
         color: #ffffff !important;
+        border-radius: 0.6rem !important;
     }
     .fi-btn.fi-color-gray,
     .fi-btn.fi-color-info {
         background-color: var(--jc-secondary) !important;
         border-color: var(--jc-secondary) !important;
         color: #ffffff !important;
+        border-radius: 0.6rem !important;
     }
     .fi-sidebar {
         background-color: var(--jc-sidebar-bg) !important;
         color: var(--jc-sidebar-text) !important;
+        border-right: 1px solid #e2e8f0;
     }
     .fi-sidebar .fi-sidebar-item-label,
     .fi-sidebar .fi-sidebar-group-label,
@@ -105,10 +120,16 @@ class AdminPanelProvider extends PanelProvider
     .fi-sidebar .fi-sidebar-item-active > a {
         background-color: var(--jc-primary) !important;
         color: #ffffff !important;
+        border-radius: 9999px !important;
+    }
+    .fi-sidebar .fi-sidebar-item-active > a .fi-sidebar-item-label,
+    .fi-sidebar .fi-sidebar-item-active > a .fi-sidebar-item-icon {
+        color: #ffffff !important;
     }
     .fi-topbar > nav {
         background-color: var(--jc-header-bg) !important;
         color: var(--jc-header-text) !important;
+        border-bottom: 1px solid #e2e8f0;
     }
     .fi-topbar > nav * {
         color: var(--jc-header-text);
