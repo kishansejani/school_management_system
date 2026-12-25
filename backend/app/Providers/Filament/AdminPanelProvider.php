@@ -31,7 +31,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->brandName('JuniChat')
+            ->brandName('School Management System')
             ->login()
             ->colors([
                 'primary' => Color::Indigo,

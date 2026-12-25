@@ -44,7 +44,7 @@ class ThemeService
 
     public function getThemeForSchool(?int $schoolId = null): array
     {
-        $cacheKey = 'junichat_theme_' . ($schoolId ?? 'global');
+        $cacheKey = 'sms_theme_' . ($schoolId ?? 'global');
 
         return Cache::remember($cacheKey, 300, function () use ($schoolId) {
             $theme = self::DEFAULT_THEME;
@@ -98,7 +98,7 @@ class ThemeService
             );
         }
 
-        Cache::forget('junichat_theme_global');
+        Cache::forget('sms_theme_global');
 
         return $this->getThemeForSchool(null);
     }
@@ -119,7 +119,7 @@ class ThemeService
             );
         }
 
-        Cache::forget('junichat_theme_' . $schoolId);
+        Cache::forget('sms_theme_' . $schoolId);
 
         return $this->getThemeForSchool($schoolId);
     }

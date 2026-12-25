@@ -41,7 +41,7 @@ class AuthAndTenantTest extends TestCase
     {
         $this->getJson('/api/v1/health')
             ->assertOk()
-            ->assertJsonPath('app', 'JuniChat')
+            ->assertJsonPath('app', 'School Management System')
             ->assertJsonPath('status', 'ok');
     }
 

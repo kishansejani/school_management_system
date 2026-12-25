@@ -20,7 +20,7 @@ class HealthController extends Controller
         }
 
         return response()->json([
-            'app' => config('app.name', 'JuniChat'),
+            'app' => config('app.name', 'School Management System'),
             'status' => $dbConnected ? 'ok' : 'degraded',
             'database' => $dbConnected ? 'connected' : 'disconnected',
             'timestamp' => now()->toIso8601String(),

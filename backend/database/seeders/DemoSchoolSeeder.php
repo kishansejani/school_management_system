@@ -35,8 +35,8 @@ class DemoSchoolSeeder extends Seeder
         $school = School::updateOrCreate(
             ['code' => 'JCS001'],
             [
-                'name' => 'JuniChat International School',
-                'slug' => 'junichat-international-school',
+                'name' => 'Demo Public School',
+                'slug' => 'demo-public-school',
                 'email' => 'admin@gmail.com',
                 'phone' => '9876543210',
                 'address' => '100 Education Avenue',
