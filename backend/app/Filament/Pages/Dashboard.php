@@ -39,10 +39,15 @@ class Dashboard extends BaseDashboard
         $pendingAdmissions = AdmissionApplication::whereIn('status', ['submitted', 'under_review'])->count();
         $totalBooks = LibraryBook::count();
 
-        $totalBilled = (float) FeeInstallment::sum('amount');
-        $totalPaid = (float) FeeInstallment::sum('paid_amount');
+        $installmentBilled = (float) FeeInstallment::sum('amount');
+        $installmentPaid = (float) FeeInstallment::sum('paid_amount');
+        $directPaid = (float) Payment::where('status', 'paid')->sum('total_amount');
+        $directBilled = (float) Payment::whereIn('status', ['pending', 'paid'])->sum('total_amount');
+
+        $totalBilled = $installmentBilled > 0 ? $installmentBilled : $directBilled;
+        $totalPaid = max($installmentPaid, $directPaid);
         $totalOutstanding = max(0, $totalBilled - $totalPaid);
-        $paidPct = $totalBilled > 0 ? round(($totalPaid / $totalBilled) * 100) : 0;
+        $paidPct = $totalBilled > 0 ? min(100, round(($totalPaid / $totalBilled) * 100)) : 0;
 
         $overdueInstallments = FeeInstallment::with('student')
             ->whereColumn('paid_amount', '<', 'amount')

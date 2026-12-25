@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\Payments\Tables;
 
 use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -15,23 +15,27 @@ class PaymentsTable
     {
         return $table
             ->columns([
-                TextColumn::make('student.id')
-                    ->searchable(),
+                TextColumn::make('student.first_name')
+                    ->label('Student')
+                    ->formatStateUsing(fn ($record) => $record->student?->full_name ?? '-')
+                    ->searchable(['first_name', 'last_name'])
+                    ->sortable(),
                 TextColumn::make('fee_installment_id')
-                    ->numeric()
+                    ->label('Installment')
+                    ->formatStateUsing(fn ($state) => $state ? "#{$state}" : '-')
                     ->sortable(),
                 TextColumn::make('receipt_number')
+                    ->label('Receipt')
                     ->searchable(),
                 TextColumn::make('total_amount')
-                    ->numeric()
+                    ->label('Amount')
+                    ->money('INR')
                     ->sortable(),
                 TextColumn::make('payment_method')
+                    ->label('Method')
                     ->badge(),
                 TextColumn::make('gateway')
-                    ->searchable(),
-                TextColumn::make('gateway_order_id')
-                    ->searchable(),
-                TextColumn::make('gateway_payment_id')
+                    ->placeholder('-')
                     ->searchable(),
                 TextColumn::make('status')
                     ->badge(),
@@ -39,10 +43,6 @@ class PaymentsTable
                     ->dateTime()
                     ->sortable(),
                 TextColumn::make('created_at')
-                    ->dateTime()
-                    ->sortable()
-                    ->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')
                     ->dateTime()
                     ->sortable()
                     ->toggleable(isToggledHiddenByDefault: true),

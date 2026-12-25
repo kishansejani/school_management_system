@@ -5,16 +5,14 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Models\FeeInstallment;
 use App\Models\Payment;
-use App\Models\Transaction;
-use App\Services\AccountingService;
+use App\Services\RazorpayService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class FeePaymentController extends Controller
 {
-    public function __construct(private readonly AccountingService $accountingService)
+    public function __construct(private readonly RazorpayService $razorpayService)
     {
     }
 
@@ -38,20 +36,26 @@ class FeePaymentController extends Controller
             'gateway' => ['nullable', 'string', 'max:50'],
         ]);
 
-        $orderId = 'ORD-' . strtoupper(Str::random(10));
+        $receiptNumber = 'RCP-' . strtoupper(Str::random(8));
+        $schoolId = $request->user()?->school_id;
+        $orderInfo = $this->razorpayService->createOrder($schoolId, (float) $validated['amount'], $receiptNumber);
 
         $payment = Payment::create([
             'student_id' => $validated['student_id'],
             'fee_installment_id' => $validated['fee_installment_id'] ?? null,
-            'receipt_number' => 'RCP-' . strtoupper(Str::random(8)),
+            'receipt_number' => $receiptNumber,
             'total_amount' => $validated['amount'],
             'payment_method' => $validated['payment_method'] ?? 'upi',
             'gateway' => $validated['gateway'] ?? 'razorpay',
-            'gateway_order_id' => $orderId,
+            'gateway_order_id' => $orderInfo['order_id'],
             'status' => 'pending',
         ]);
 
-        return response()->json(['data' => $payment], 201);
+        return response()->json([
+            'data' => $payment,
+            'razorpay_key_id' => $orderInfo['key_id'],
+            'amount_paise' => $orderInfo['amount_paise'],
+        ], 201);
     }
 
     public function verify(Request $request): JsonResponse
@@ -65,10 +69,14 @@ class FeePaymentController extends Controller
         $payment = Payment::findOrFail($validated['payment_id']);
 
         if (! empty($validated['razorpay_signature'])) {
-            $config = app(\App\Services\ThemeService::class)->getRazorpayConfig($payment->school_id);
-            $secret = $config['razorpay_key_secret'] ?? '';
-            $expected = hash_hmac('sha256', $payment->gateway_order_id . '|' . $validated['gateway_payment_id'], $secret);
-            if (! hash_equals($expected, $validated['razorpay_signature'])) {
+            $valid = $this->razorpayService->verifySignature(
+                $payment->school_id,
+                (string) $payment->gateway_order_id,
+                $validated['gateway_payment_id'],
+                $validated['razorpay_signature'],
+            );
+
+            if (! $valid) {
                 return response()->json(['message' => 'Invalid Razorpay signature.'], 422);
             }
         }
@@ -81,36 +89,8 @@ class FeePaymentController extends Controller
             return response()->json(['message' => 'Duplicate gateway payment ID rejected.'], 409);
         }
 
-        DB::transaction(function () use ($payment, $validated) {
-            $payment->update([
-                'gateway_payment_id' => $validated['gateway_payment_id'],
-                'status' => 'paid',
-                'paid_at' => now(),
-            ]);
+        $payment = $this->razorpayService->capturePayment($payment, $validated['gateway_payment_id'], $validated);
 
-            Transaction::create([
-                'school_id' => $payment->school_id,
-                'payment_id' => $payment->id,
-                'transaction_ref' => $validated['gateway_payment_id'],
-                'payload' => $validated,
-                'status' => 'captured',
-            ]);
-
-            if ($payment->fee_installment_id) {
-                $inst = FeeInstallment::find($payment->fee_installment_id);
-                if ($inst) {
-                    $newPaid = (float) $inst->paid_amount + (float) $payment->total_amount;
-                    $netDue = (float) $inst->amount - (float) $inst->discount + (float) $inst->late_fee;
-                    $inst->update([
-                        'paid_amount' => $newPaid,
-                        'status' => $newPaid >= $netDue ? 'paid' : 'partial',
-                    ]);
-                }
-            }
-
-            $this->accountingService->postFeePayment($payment);
-        });
-
-        return response()->json(['message' => 'Payment verified and recorded in accounting.', 'data' => $payment->fresh()]);
+        return response()->json(['data' => $payment]);
     }
 }

@@ -171,10 +171,26 @@
                         <div style="font-size:24px;font-weight:700;color:#0F1E3D;">{{ $greeting }}, {{ $userName }}</div>
                     </div>
                     <div style="text-align:right;">
-                        <div style="font-size:24px;font-weight:700;color:#0F1E3D;">{{ now()->format('g:i') }} <span style="font-size:12px;font-weight:600;">{{ now()->format('A') }}</span></div>
+                        <div id="sms-live-clock" style="font-size:24px;font-weight:700;color:#0F1E3D;">{{ now()->timezone('Asia/Kolkata')->format('g:i') }} <span style="font-size:12px;font-weight:600;">{{ now()->timezone('Asia/Kolkata')->format('A') }}</span></div>
                         <div style="font-size:12px;color:#64748B;">{{ $schoolName }}</div>
                     </div>
                 </div>
+                <script>
+                    (function () {
+                        function updateClock() {
+                            const el = document.getElementById('sms-live-clock');
+                            if (!el) return;
+                            const d = new Date();
+                            let h = d.getHours();
+                            const m = String(d.getMinutes()).padStart(2, '0');
+                            const ampm = h >= 12 ? 'PM' : 'AM';
+                            h = h % 12 || 12;
+                            el.innerHTML = `${h}:${m} <span style="font-size:12px;font-weight:600;">${ampm}</span>`;
+                        }
+                        updateClock();
+                        setInterval(updateClock, 15000);
+                    })();
+                </script>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;">
                     <span style="display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:9999px;background:#FFFFFF;border:1px solid #E2E8F0;font-size:12px;">
                         <span style="width:6px;height:6px;border-radius:9999px;background:#EF4444;"></span>
