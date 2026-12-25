@@ -176,14 +176,17 @@ class AdminPanelProvider extends PanelProvider
         background-color: rgba(0, 0, 0, 0.04) !important;
         border-radius: 9999px !important;
     }
-    .fi-sidebar .fi-sidebar-item-active > a {
+    .fi-sidebar .fi-sidebar-item-active > a,
+    .fi-sidebar .fi-sidebar-item.fi-active > a,
+    .fi-sidebar a[aria-current="page"] {
         background-color: var(--jc-sidebar-active) !important;
         color: #ffffff !important;
         border-radius: 9999px !important;
         box-shadow: 0 4px 12px rgba(15, 30, 61, 0.18);
     }
-    .fi-sidebar .fi-sidebar-item-active > a .fi-sidebar-item-label,
-    .fi-sidebar .fi-sidebar-item-active > a .fi-sidebar-item-icon {
+    .fi-sidebar .fi-sidebar-item-active > a *,
+    .fi-sidebar .fi-sidebar-item.fi-active > a *,
+    .fi-sidebar a[aria-current="page"] * {
         color: #ffffff !important;
     }
     /* Top Header */
@@ -202,8 +205,16 @@ class AdminPanelProvider extends PanelProvider
         box-shadow: 0 4px 18px rgba(15, 30, 61, 0.04) !important;
     }
     .fi-ta-header-toolbar {
+        display: flex !important;
+        align-items: center !important;
+        justify-content: space-between !important;
         padding: 14px 18px !important;
         border-bottom: 1px solid #F1F5F9 !important;
+    }
+    .fi-ta-search-field {
+        order: -1 !important;
+        margin-right: auto !important;
+        min-width: 260px;
     }
     .fi-ta-search-field .fi-input-wrp {
         border-radius: 10px !important;
@@ -226,14 +237,19 @@ class AdminPanelProvider extends PanelProvider
     .fi-ta-actions .fi-link,
     .fi-ta-actions .fi-icon-btn {
         border-radius: 9999px !important;
-        padding: 6px 10px !important;
+        padding: 6px 12px !important;
+        background-color: #E0F2FE !important;
+        color: #0284C7 !important;
     }
     .fi-ta-actions .fi-color-danger {
         background-color: #FEF3C7 !important;
         color: #D97706 !important;
     }
-    /* Pagination (Image 3) */
+    /* Pagination (Image 2) */
     .fi-pagination {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
         padding: 12px 18px !important;
         border-top: 1px solid #F1F5F9 !important;
     }
