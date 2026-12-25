@@ -4,8 +4,11 @@ namespace Database\Seeders;
 
 use App\Enums\UserRole;
 use App\Models\AcademicYear;
+use App\Models\Division;
 use App\Models\Role;
 use App\Models\School;
+use App\Models\Standard;
+use App\Models\Subject;
 use App\Models\User;
 use App\Services\ThemeService;
 use Illuminate\Database\Seeder;
@@ -72,8 +75,9 @@ class DemoSchoolSeeder extends Seeder
             ['email' => 'student@gmail.com', 'name' => 'Demo Student', 'role' => UserRole::Student->value, 'phone' => '9000000006'],
         ];
 
+        $teacherUserId = null;
         foreach ($demoUsers as $item) {
-            User::updateOrCreate(
+            $user = User::updateOrCreate(
                 ['email' => $item['email']],
                 [
                     'school_id' => $school->id,
@@ -81,6 +85,63 @@ class DemoSchoolSeeder extends Seeder
                     'name' => $item['name'],
                     'phone' => $item['phone'],
                     'password' => $defaultPassword,
+                    'is_active' => true,
+                ]
+            );
+            if ($item['role'] === UserRole::Teacher->value) {
+                $teacherUserId = $user->id;
+            }
+        }
+
+        // 6. Standards (Nursery, Jr. KG, Sr. KG, Standard 1 to 12) & Divisions A, B
+        $standards = [
+            ['name' => 'Nursery', 'code' => 'NUR', 'sort_order' => 1],
+            ['name' => 'Jr. KG', 'code' => 'JKG', 'sort_order' => 2],
+            ['name' => 'Sr. KG', 'code' => 'SKG', 'sort_order' => 3],
+        ];
+        for ($i = 1; $i <= 12; $i++) {
+            $standards[] = ['name' => "Standard {$i}", 'code' => "STD{$i}", 'sort_order' => $i + 3];
+        }
+
+        foreach ($standards as $stdData) {
+            $standard = Standard::withoutGlobalScopes()->updateOrCreate(
+                ['school_id' => $school->id, 'code' => $stdData['code']],
+                [
+                    'name' => $stdData['name'],
+                    'sort_order' => $stdData['sort_order'],
+                    'is_active' => true,
+                ]
+            );
+
+            foreach (['A', 'B'] as $divName) {
+                Division::withoutGlobalScopes()->updateOrCreate(
+                    ['school_id' => $school->id, 'standard_id' => $standard->id, 'name' => $divName],
+                    [
+                        'capacity' => 40,
+                        'class_teacher_id' => $divName === 'A' ? $teacherUserId : null,
+                        'is_active' => true,
+                    ]
+                );
+            }
+        }
+
+        // 7. Core Subjects
+        $subjects = [
+            ['name' => 'English', 'code' => 'ENG', 'type' => 'theory'],
+            ['name' => 'Mathematics', 'code' => 'MATH', 'type' => 'theory'],
+            ['name' => 'Science', 'code' => 'SCI', 'type' => 'both'],
+            ['name' => 'Social Studies', 'code' => 'SST', 'type' => 'theory'],
+            ['name' => 'Gujarati', 'code' => 'GUJ', 'type' => 'theory'],
+            ['name' => 'Hindi', 'code' => 'HIN', 'type' => 'theory'],
+            ['name' => 'Computer Science', 'code' => 'COMP', 'type' => 'both'],
+        ];
+
+        foreach ($subjects as $subData) {
+            Subject::withoutGlobalScopes()->updateOrCreate(
+                ['school_id' => $school->id, 'code' => $subData['code']],
+                [
+                    'name' => $subData['name'],
+                    'type' => $subData['type'],
                     'is_active' => true,
                 ]
             );

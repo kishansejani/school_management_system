@@ -5,12 +5,11 @@ namespace App\Filament\Pages;
 use App\Enums\UserRole;
 use App\Services\ThemeService;
 use Filament\Forms\Components\ColorPicker;
-use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Contracts\HasForms;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -43,13 +42,6 @@ class ThemeSettings extends Page implements HasForms
     {
         $schoolId = Auth::user()?->school_id;
         $theme = app(ThemeService::class)->getThemeForSchool($schoolId);
-
-        $menuOrder = collect($theme['sidebar_menu_order'] ?? ThemeService::DEFAULT_SIDEBAR_ORDER)
-            ->map(fn (string $label) => ['label' => $label])
-            ->values()
-            ->all();
-
-        $theme['sidebar_menu_items'] = $menuOrder;
 
         $this->form->fill($theme);
     }
@@ -92,23 +84,6 @@ class ThemeSettings extends Page implements HasForms
                         Toggle::make('dark_mode_enabled')
                             ->label('Allow Light / Dark Mode Switcher'),
                     ]),
-                Section::make('Sidebar Menu Order')
-                    ->description('Drag and drop items up or down to customize the sidebar menu order.')
-                    ->schema([
-                        Repeater::make('sidebar_menu_items')
-                            ->label('Menu Groups')
-                            ->schema([
-                                TextInput::make('label')
-                                    ->label('Menu Group')
-                                    ->disabled()
-                                    ->dehydrated(),
-                            ])
-                            ->reorderable()
-                            ->reorderableWithDragAndDrop()
-                            ->addable(false)
-                            ->deletable(false)
-                            ->columns(1),
-                    ]),
             ])
             ->statePath('data');
     }
@@ -119,23 +94,17 @@ class ThemeSettings extends Page implements HasForms
         $user = Auth::user();
         $themeService = app(ThemeService::class);
 
-        if (isset($state['sidebar_menu_items']) && is_array($state['sidebar_menu_items'])) {
-            $state['sidebar_menu_order'] = collect($state['sidebar_menu_items'])
-                ->pluck('label')
-                ->filter()
-                ->values()
-                ->all();
-            unset($state['sidebar_menu_items']);
-        }
-
         if ($user->hasRole(UserRole::SuperAdmin) && $user->school_id === null) {
             $themeService->updateSystemTheme($state);
         } else {
             $themeService->updateSchoolTheme($user->school_id, $state);
         }
 
-        $mode = $state['default_theme_mode'] ?? 'light';
+        Notification::make()
+            ->title('Theme & Color Codes Saved')
+            ->success()
+            ->send();
 
-        $this->dispatch('sms-theme-updated', mode: $mode);
+        $this->dispatch('sms-theme-updated', mode: $state['default_theme_mode'] ?? 'light');
     }
 }

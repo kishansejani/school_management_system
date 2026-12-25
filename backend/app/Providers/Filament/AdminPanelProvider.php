@@ -10,7 +10,6 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Navigation\NavigationGroup;
 use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
@@ -29,18 +28,12 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        $themeService = app(ThemeService::class);
-        $defaultTheme = $themeService->getThemeForSchool(null);
+        $defaultTheme = app(ThemeService::class)->getThemeForSchool(null);
         $mode = match ($defaultTheme['default_theme_mode'] ?? 'light') {
             'dark' => ThemeMode::Dark,
             'system' => ThemeMode::System,
             default => ThemeMode::Light,
         };
-
-        $navOrder = $defaultTheme['sidebar_menu_order'] ?? ThemeService::DEFAULT_SIDEBAR_ORDER;
-        $navGroups = collect($navOrder)
-            ->map(fn (string $label) => NavigationGroup::make($label))
-            ->all();
 
         return $panel
             ->default()
@@ -51,7 +44,6 @@ class AdminPanelProvider extends PanelProvider
             ->sidebarCollapsibleOnDesktop()
             ->defaultThemeMode($mode)
             ->darkMode((bool) ($defaultTheme['dark_mode_enabled'] ?? true))
-            ->navigationGroups($navGroups)
             ->colors([
                 'primary' => Color::Indigo,
             ])
@@ -70,7 +62,6 @@ class AdminPanelProvider extends PanelProvider
                     $mode = e($theme['default_theme_mode'] ?? 'light');
 
                     $css = <<<HTML
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     (function() {
         var mode = '{$mode}';
@@ -88,7 +79,6 @@ class AdminPanelProvider extends PanelProvider
         --jc-header-bg: {$headerBg};
         --jc-header-text: {$headerText};
     }
-    /* Primary & Secondary Button Overrides */
     .fi-btn.fi-color-primary,
     button[type="submit"].fi-btn {
         background-color: var(--jc-primary) !important;
@@ -101,7 +91,6 @@ class AdminPanelProvider extends PanelProvider
         border-color: var(--jc-secondary) !important;
         color: #ffffff !important;
     }
-    /* Sidebar Colors */
     .fi-sidebar {
         background-color: var(--jc-sidebar-bg) !important;
         color: var(--jc-sidebar-text) !important;
@@ -117,7 +106,6 @@ class AdminPanelProvider extends PanelProvider
         background-color: var(--jc-primary) !important;
         color: #ffffff !important;
     }
-    /* Top Header Colors */
     .fi-topbar > nav {
         background-color: var(--jc-header-bg) !important;
         color: var(--jc-header-text) !important;
@@ -139,19 +127,7 @@ HTML;
         Livewire.on('sms-theme-updated', (event) => {
             const mode = event.mode || 'light';
             localStorage.setItem('theme', mode);
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Settings Saved!',
-                    text: 'Theme colors and settings updated successfully.',
-                    timer: 1400,
-                    showConfirmButton: false
-                }).then(() => {
-                    window.location.reload();
-                });
-            } else {
-                window.location.reload();
-            }
+            setTimeout(() => window.location.reload(), 600);
         });
     });
 </script>
