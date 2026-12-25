@@ -146,4 +146,29 @@ class AuthAndTenantTest extends TestCase
             'school_code' => 'INA001',
         ])->assertForbidden();
     }
+
+    public function test_filament_admin_login_succeeds_for_super_admin_and_school_admin(): void
+    {
+        \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('admin'));
+
+        \Livewire\Livewire::test(\Filament\Auth\Pages\Login::class)
+            ->fillForm([
+                'email' => 'superadmin@junichat.test',
+                'password' => 'Password@123',
+            ])
+            ->call('authenticate')
+            ->assertHasNoFormErrors()
+            ->assertRedirect();
+
+        auth()->logout();
+
+        \Livewire\Livewire::test(\Filament\Auth\Pages\Login::class)
+            ->fillForm([
+                'email' => 'admin@jcs001.junichat.test',
+                'password' => 'Password@123',
+            ])
+            ->call('authenticate')
+            ->assertHasNoFormErrors()
+            ->assertRedirect();
+    }
 }
