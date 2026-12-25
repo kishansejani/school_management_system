@@ -101,12 +101,24 @@ class AdminPanelProvider extends PanelProvider
 <script>
     (function() {
         var mode = '{$mode}';
+        function syncMode() {
+            if (mode === 'light') {
+                localStorage.setItem('theme', 'light');
+                document.documentElement.classList.remove('dark');
+            } else if (mode === 'dark') {
+                localStorage.setItem('theme', 'dark');
+                document.documentElement.classList.add('dark');
+            }
+        }
+        syncMode();
+        document.addEventListener('DOMContentLoaded', syncMode);
+        document.addEventListener('livewire:navigated', syncMode);
         if (mode === 'light') {
-            localStorage.setItem('theme', 'light');
-            document.documentElement.classList.remove('dark');
-        } else if (mode === 'dark') {
-            localStorage.setItem('theme', 'dark');
-            document.documentElement.classList.add('dark');
+            new MutationObserver(function() {
+                if (document.documentElement.classList.contains('dark')) {
+                    document.documentElement.classList.remove('dark');
+                }
+            }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
         }
     })();
 </script>
@@ -121,31 +133,32 @@ class AdminPanelProvider extends PanelProvider
         --jc-header-bg: {$headerBg};
         --jc-header-text: {$headerText};
     }
-    body, .fi-body, .fi-layout, .fi-main, .fi-main-ctn {
-        background-color: #F4F6FA !important;
+    html, body, .fi-body, .fi-layout, .fi-main, .fi-main-ctn {
+        background: #F3F5F9 !important;
         color: #0F1E3D !important;
     }
     .fi-header-heading, .fi-breadcrumbs-item-label, .fi-section-header-heading {
         color: #0F1E3D !important;
     }
-    /* Primary & Secondary Pill Buttons (Image 2 & 3) */
+    /* Primary & Secondary Pill Buttons */
     .fi-btn.fi-color-primary,
     button[type="submit"].fi-btn {
         background-color: var(--jc-primary) !important;
         border-color: var(--jc-primary) !important;
         color: #ffffff !important;
         border-radius: 9999px !important;
-        padding-left: 1.15rem !important;
-        padding-right: 1.15rem !important;
+        padding-left: 1.2rem !important;
+        padding-right: 1.2rem !important;
+        font-weight: 600 !important;
     }
     .fi-btn.fi-color-gray,
     .fi-btn.fi-color-info {
         background-color: #ffffff !important;
-        border: 1px solid #e2e8f0 !important;
+        border: 1px solid #E2E8F0 !important;
         color: var(--jc-primary) !important;
-        border-radius: 9999px !important;
+        border-radius: 10px !important;
     }
-    /* Sidebar (Image 2) */
+    /* Sidebar */
     .fi-sidebar {
         background-color: var(--jc-sidebar-bg) !important;
         color: var(--jc-sidebar-text) !important;
@@ -167,7 +180,7 @@ class AdminPanelProvider extends PanelProvider
         background-color: var(--jc-sidebar-active) !important;
         color: #ffffff !important;
         border-radius: 9999px !important;
-        box-shadow: 0 4px 10px rgba(15, 30, 61, 0.18);
+        box-shadow: 0 4px 12px rgba(15, 30, 61, 0.18);
     }
     .fi-sidebar .fi-sidebar-item-active > a .fi-sidebar-item-label,
     .fi-sidebar .fi-sidebar-item-active > a .fi-sidebar-item-icon {
@@ -180,21 +193,52 @@ class AdminPanelProvider extends PanelProvider
         color: var(--jc-header-text) !important;
         border-bottom: 1px solid #E5E7EB !important;
     }
-    /* Table & Card Look (Image 3) */
+    /* Omneo / PTA Table Card Look */
     .fi-ta-ctn,
     .fi-section {
         background-color: #ffffff !important;
         border-radius: 16px !important;
         border: 1px solid #E5E7EB !important;
-        box-shadow: 0 2px 10px rgba(15, 30, 61, 0.04) !important;
+        box-shadow: 0 4px 18px rgba(15, 30, 61, 0.04) !important;
+    }
+    .fi-ta-header-toolbar {
+        padding: 14px 18px !important;
+        border-bottom: 1px solid #F1F5F9 !important;
+    }
+    .fi-ta-search-field .fi-input-wrp {
+        border-radius: 10px !important;
+        border: 1px solid #E2E8F0 !important;
+        background: #FFFFFF !important;
+    }
+    .fi-ta-search-field svg {
+        color: var(--jc-secondary) !important;
     }
     .fi-ta-header-cell {
-        background-color: #F8FAFC !important;
+        background-color: #F9FAFB !important;
         color: #475569 !important;
         font-weight: 600 !important;
+        font-size: 12px !important;
     }
     .fi-ta-cell, .fi-ta-text-item-label {
         color: #1E293B !important;
+    }
+    /* Circular Edit & Delete Row Actions */
+    .fi-ta-actions .fi-link,
+    .fi-ta-actions .fi-icon-btn {
+        border-radius: 9999px !important;
+        padding: 6px 10px !important;
+    }
+    .fi-ta-actions .fi-color-danger {
+        background-color: #FEF3C7 !important;
+        color: #D97706 !important;
+    }
+    /* Pagination (Image 3) */
+    .fi-pagination {
+        padding: 12px 18px !important;
+        border-top: 1px solid #F1F5F9 !important;
+    }
+    .fi-pagination-item > button {
+        border-radius: 8px !important;
     }
     .fi-pagination-item-active > button {
         background-color: var(--jc-primary) !important;
