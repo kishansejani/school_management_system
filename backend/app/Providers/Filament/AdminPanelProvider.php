@@ -32,7 +32,8 @@ class AdminPanelProvider extends PanelProvider
         $themeService = app(ThemeService::class);
         $defaultTheme = $themeService->getThemeForSchool(null);
         $defaultBranding = $themeService->getBranding(null);
-        $mode = match ($defaultTheme['default_theme_mode'] ?? 'light') {
+        $modeStr = $defaultTheme['default_theme_mode'] ?? 'light';
+        $mode = match ($modeStr) {
             'dark' => ThemeMode::Dark,
             'system' => ThemeMode::System,
             default => ThemeMode::Light,
@@ -65,7 +66,7 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->sidebarCollapsibleOnDesktop()
             ->defaultThemeMode($mode)
-            ->darkMode((bool) ($defaultTheme['dark_mode_enabled'] ?? true))
+            ->darkMode($modeStr !== 'light')
             ->navigationGroups([
                 NavigationGroup::make('Academics')->collapsible(),
                 NavigationGroup::make('Students & Staff')->collapsible(),
@@ -108,14 +109,6 @@ class AdminPanelProvider extends PanelProvider
             document.documentElement.classList.add('dark');
         }
     })();
-    document.addEventListener('DOMContentLoaded', function() {
-        var mode = '{$mode}';
-        if (mode === 'light') {
-            document.documentElement.classList.remove('dark');
-        } else if (mode === 'dark') {
-            document.documentElement.classList.add('dark');
-        }
-    });
 </script>
 <style>
     :root {
@@ -128,10 +121,11 @@ class AdminPanelProvider extends PanelProvider
         --jc-header-bg: {$headerBg};
         --jc-header-text: {$headerText};
     }
-    html:not(.dark) body,
-    html:not(.dark) .fi-layout,
-    html:not(.dark) .fi-main-ctn {
+    body, .fi-body, .fi-layout, .fi-main, .fi-main-ctn {
         background-color: #F4F6FA !important;
+        color: #0F1E3D !important;
+    }
+    .fi-header-heading, .fi-breadcrumbs-item-label, .fi-section-header-heading {
         color: #0F1E3D !important;
     }
     /* Primary & Secondary Pill Buttons (Image 2 & 3) */
@@ -186,9 +180,6 @@ class AdminPanelProvider extends PanelProvider
         color: var(--jc-header-text) !important;
         border-bottom: 1px solid #E5E7EB !important;
     }
-    .fi-topbar * {
-        color: var(--jc-header-text);
-    }
     /* Table & Card Look (Image 3) */
     .fi-ta-ctn,
     .fi-section {
@@ -202,6 +193,9 @@ class AdminPanelProvider extends PanelProvider
         color: #475569 !important;
         font-weight: 600 !important;
     }
+    .fi-ta-cell, .fi-ta-text-item-label {
+        color: #1E293B !important;
+    }
     .fi-pagination-item-active > button {
         background-color: var(--jc-primary) !important;
         color: #ffffff !important;
@@ -214,14 +208,80 @@ HTML;
                 }
             )
             ->renderHook(
+                PanelsRenderHook::SIDEBAR_FOOTER,
+                fn (): HtmlString => new HtmlString(<<<'HTML'
+<div style="padding:10px 14px;border-top:1px solid #E5E7EB;">
+    <button type="button" onclick="window.smsToggleMenuCustomizer()" style="display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:500;color:#3C3C43;cursor:pointer;background:transparent;border:none;">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="#C9A25A" style="width:18px;height:18px;"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h9.75M10.5 6a1.5 1.5 0 1 1-3 0m3 0a1.5 1.5 0 1 0-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m-9.75 0h9.75" /></svg>
+        <span>Customize menu</span>
+    </button>
+</div>
+HTML)
+            )
+            ->renderHook(
                 PanelsRenderHook::BODY_END,
                 fn (): HtmlString => new HtmlString(<<<'HTML'
+<div id="sms-menu-customizer-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,30,61,0.45);align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:16px;padding:20px;width:360px;max-width:92vw;box-shadow:0 20px 40px rgba(0,0,0,0.2);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <strong style="font-size:15px;color:#0F1E3D;">Customize Sidebar Menu</strong>
+            <button type="button" onclick="window.smsToggleMenuCustomizer()" style="border:none;background:none;font-size:18px;cursor:pointer;color:#64748B;">×</button>
+        </div>
+        <div id="sms-menu-customizer-list" style="max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+        <div style="display:flex;justify-content:space-between;gap:8px;">
+            <button type="button" onclick="window.smsResetMenu()" style="padding:7px 14px;border-radius:9999px;border:1px solid #cbd5e1;background:#fff;font-size:12px;cursor:pointer;">Reset</button>
+            <button type="button" onclick="window.smsToggleMenuCustomizer()" style="padding:7px 18px;border-radius:9999px;border:none;background:#0F1E3D;color:#fff;font-size:12px;font-weight:600;cursor:pointer;">Done</button>
+        </div>
+    </div>
+</div>
 <script>
+    window.smsApplyMenuPrefs = function() {
+        const hidden = JSON.parse(localStorage.getItem('sms_hidden_menu_groups') || '[]');
+        document.querySelectorAll('.fi-sidebar-group').forEach(group => {
+            const label = group.querySelector('.fi-sidebar-group-label')?.textContent?.trim();
+            if (label) {
+                group.style.display = hidden.includes(label) ? 'none' : '';
+            }
+        });
+    };
+    window.smsToggleMenuCustomizer = function() {
+        const modal = document.getElementById('sms-menu-customizer-modal');
+        if (modal.style.display === 'flex') {
+            modal.style.display = 'none';
+            return;
+        }
+        const list = document.getElementById('sms-menu-customizer-list');
+        const hidden = JSON.parse(localStorage.getItem('sms_hidden_menu_groups') || '[]');
+        list.innerHTML = '';
+        document.querySelectorAll('.fi-sidebar-group').forEach(group => {
+            const label = group.querySelector('.fi-sidebar-group-label')?.textContent?.trim();
+            if (!label) return;
+            const row = document.createElement('label');
+            row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border:1px solid #e2e8f0;border-radius:10px;font-size:13px;cursor:pointer;';
+            const checked = !hidden.includes(label) ? 'checked' : '';
+            row.innerHTML = '<span>' + label + '</span><input type="checkbox" ' + checked + ' />';
+            row.querySelector('input').addEventListener('change', (e) => {
+                let cur = JSON.parse(localStorage.getItem('sms_hidden_menu_groups') || '[]');
+                if (e.target.checked) cur = cur.filter(x => x !== label);
+                else if (!cur.includes(label)) cur.push(label);
+                localStorage.setItem('sms_hidden_menu_groups', JSON.stringify(cur));
+                window.smsApplyMenuPrefs();
+            });
+            list.appendChild(row);
+        });
+        modal.style.display = 'flex';
+    };
+    window.smsResetMenu = function() {
+        localStorage.removeItem('sms_hidden_menu_groups');
+        window.smsApplyMenuPrefs();
+        window.smsToggleMenuCustomizer();
+    };
+    document.addEventListener('DOMContentLoaded', window.smsApplyMenuPrefs);
+    document.addEventListener('livewire:navigated', window.smsApplyMenuPrefs);
     document.addEventListener('livewire:init', () => {
         Livewire.on('sms-theme-updated', (event) => {
             const mode = event.mode || 'light';
             localStorage.setItem('theme', mode);
-            localStorage.setItem('sms_theme_locked', '1');
             setTimeout(() => window.location.reload(), 500);
         });
     });

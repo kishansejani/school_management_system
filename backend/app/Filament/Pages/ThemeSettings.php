@@ -135,4 +135,21 @@ class ThemeSettings extends Page implements HasForms
 
         $this->dispatch('sms-theme-updated', mode: $state['default_theme_mode'] ?? 'light');
     }
+
+    public function applyPreset(string $preset): void
+    {
+        $presets = [
+            'default' => ['primary_color' => '#0F1E3D', 'secondary_color' => '#C9A25A', 'sidebar_icon_color' => '#C9A25A', 'sidebar_active_color' => '#0F1E3D', 'sidebar_bg_color' => '#FFFFFF', 'sidebar_text_color' => '#3C3C43', 'default_theme_mode' => 'light'],
+            'royal' => ['primary_color' => '#3C5890', 'secondary_color' => '#C9A25A', 'sidebar_icon_color' => '#C9A25A', 'sidebar_active_color' => '#3C5890', 'sidebar_bg_color' => '#FFFFFF', 'sidebar_text_color' => '#3C3C43', 'default_theme_mode' => 'light'],
+            'emerald' => ['primary_color' => '#065F46', 'secondary_color' => '#D97706', 'sidebar_icon_color' => '#D97706', 'sidebar_active_color' => '#065F46', 'sidebar_bg_color' => '#FFFFFF', 'sidebar_text_color' => '#3C3C43', 'default_theme_mode' => 'light'],
+            'indigo' => ['primary_color' => '#4F46E5', 'secondary_color' => '#0EA5E9', 'sidebar_icon_color' => '#4F46E5', 'sidebar_active_color' => '#4F46E5', 'sidebar_bg_color' => '#FFFFFF', 'sidebar_text_color' => '#3C3C43', 'default_theme_mode' => 'light'],
+        ];
+
+        if (! isset($presets[$preset])) {
+            return;
+        }
+
+        $this->data = array_merge($this->data ?? [], $presets[$preset]);
+        $this->save();
+    }
 }
