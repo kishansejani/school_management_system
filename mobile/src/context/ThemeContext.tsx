@@ -3,17 +3,17 @@ import { ThemeColors } from '../types';
 import { apiClient } from '../api/client';
 
 const DEFAULT_THEME: ThemeColors = {
-  primary_color: '#4F46E5',
-  secondary_color: '#0EA5E9',
-  accent_color: '#10B981',
+  primary_color: '#0F1E3D',
+  secondary_color: '#C9A25A',
+  accent_color: '#C9A25A',
   danger_color: '#EF4444',
   warning_color: '#F59E0B',
   info_color: '#3B82F6',
   success_color: '#22C55E',
-  sidebar_bg_color: '#1E1B4B',
-  sidebar_text_color: '#FFFFFF',
+  sidebar_bg_color: '#FFFFFF',
+  sidebar_text_color: '#3C3C43',
   header_bg_color: '#FFFFFF',
-  header_text_color: '#0F172A',
+  header_text_color: '#0F1E3D',
   default_theme_mode: 'light',
   dark_mode_enabled: true,
 };

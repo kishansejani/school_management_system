@@ -22,7 +22,7 @@ export default function LoginScreen() {
     try {
       await refreshTheme(schoolCode);
       const user = await login(email.trim(), password, schoolCode.trim());
-      if (user.role === 'teacher') router.replace('/(teacher)');
+      if (['super_admin', 'school_admin', 'principal', 'teacher'].includes(user.role)) router.replace('/(teacher)');
       else if (user.role === 'student') router.replace('/(student)');
       else router.replace('/(parent)');
     } catch (err: any) {
@@ -40,24 +40,39 @@ export default function LoginScreen() {
       <TextInput
         style={styles.input}
         placeholder="School Code (e.g. JCS001)"
+        placeholderTextColor="#94A3B8"
         value={schoolCode}
         onChangeText={setSchoolCode}
         autoCapitalize="characters"
+        autoCorrect={false}
+        autoComplete="off"
+        importantForAutofill="no"
       />
       <TextInput
         style={styles.input}
         placeholder="Email or Phone"
+        placeholderTextColor="#94A3B8"
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"
-        keyboardType="email-address"
+        autoCorrect={false}
+        autoComplete="off"
+        importantForAutofill="no"
+        keyboardType="default"
+        returnKeyType="next"
       />
       <TextInput
         style={styles.input}
         placeholder="Password"
+        placeholderTextColor="#94A3B8"
         value={password}
         onChangeText={setPassword}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="off"
+        importantForAutofill="no"
         secureTextEntry
+        returnKeyType="done"
       />
 
       <TouchableOpacity
@@ -71,6 +86,45 @@ export default function LoginScreen() {
           <Text style={styles.buttonText}>Sign In</Text>
         )}
       </TouchableOpacity>
+
+      <View style={styles.demoRow}>
+        <TouchableOpacity
+          style={styles.demoChip}
+          onPress={() => {
+            setEmail('admin@gmail.com');
+            setPassword('admin@123');
+          }}
+        >
+          <Text style={styles.demoText}>Demo Admin</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.demoChip}
+          onPress={() => {
+            setEmail('schoolstaff@gmail.com');
+            setPassword('admin@123');
+          }}
+        >
+          <Text style={styles.demoText}>Demo Teacher</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.demoChip}
+          onPress={() => {
+            setEmail('parent@gmail.com');
+            setPassword('admin@123');
+          }}
+        >
+          <Text style={styles.demoText}>Demo Parent</Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={styles.demoChip}
+          onPress={() => {
+            setEmail('student@gmail.com');
+            setPassword('admin@123');
+          }}
+        >
+          <Text style={styles.demoText}>Demo Student</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 }
@@ -86,7 +140,19 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 14,
     marginBottom: 14,
+    color: '#0F172A',
+    fontSize: 15,
   },
   button: { borderRadius: 10, padding: 15, alignItems: 'center', marginTop: 6 },
   buttonText: { color: '#FFFFFF', fontWeight: '700', fontSize: 16 },
+  demoRow: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 18, flexWrap: 'wrap' },
+  demoChip: {
+    backgroundColor: '#FFFFFF',
+    borderWidth: 1,
+    borderColor: '#CBD5E1',
+    borderRadius: 9999,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+  },
+  demoText: { fontSize: 12, fontWeight: '600', color: '#0F1E3D' },
 });

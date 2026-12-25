@@ -17,7 +17,8 @@
         {
           "cameraPermission": "Allow School Management System to scan student QR codes."
         }
-      ]
+      ],
+      "expo-asset"
     ]
   }
 }

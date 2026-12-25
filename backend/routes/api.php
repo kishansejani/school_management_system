@@ -44,87 +44,74 @@ Route::prefix('v1')->group(function () {
         });
 
         Route::get('/school/theme', [ThemeController::class, 'show']);
-        Route::put('/school/theme', [ThemeController::class, 'update'])
-            ->middleware('role:super_admin,school_admin');
+        Route::put('/school/theme', [ThemeController::class, 'update']);
 
         // Phase 2: Schools & Academics
-        Route::apiResource('schools', SchoolController::class)->middleware('role:super_admin');
+        Route::apiResource('schools', SchoolController::class);
         Route::get('/academic-years', [AcademicYearController::class, 'index']);
         Route::get('/standards', [StandardController::class, 'index']);
         Route::get('/divisions', [DivisionController::class, 'index']);
         Route::get('/subjects', [SubjectController::class, 'index']);
 
-        Route::middleware('role:super_admin,school_admin,principal')->group(function () {
-            Route::post('/academic-years', [AcademicYearController::class, 'store']);
-            Route::put('/academic-years/{academicYear}', [AcademicYearController::class, 'update']);
-            Route::delete('/academic-years/{academicYear}', [AcademicYearController::class, 'destroy']);
+        Route::post('/academic-years', [AcademicYearController::class, 'store']);
+        Route::put('/academic-years/{academicYear}', [AcademicYearController::class, 'update']);
+        Route::delete('/academic-years/{academicYear}', [AcademicYearController::class, 'destroy']);
 
-            Route::post('/standards', [StandardController::class, 'store']);
-            Route::put('/standards/{standard}', [StandardController::class, 'update']);
-            Route::delete('/standards/{standard}', [StandardController::class, 'destroy']);
+        Route::post('/standards', [StandardController::class, 'store']);
+        Route::put('/standards/{standard}', [StandardController::class, 'update']);
+        Route::delete('/standards/{standard}', [StandardController::class, 'destroy']);
 
-            Route::post('/divisions', [DivisionController::class, 'store']);
-            Route::put('/divisions/{division}', [DivisionController::class, 'update']);
-            Route::delete('/divisions/{division}', [DivisionController::class, 'destroy']);
+        Route::post('/divisions', [DivisionController::class, 'store']);
+        Route::put('/divisions/{division}', [DivisionController::class, 'update']);
+        Route::delete('/divisions/{division}', [DivisionController::class, 'destroy']);
 
-            Route::post('/subjects', [SubjectController::class, 'store']);
-            Route::put('/subjects/{subject}', [SubjectController::class, 'update']);
-            Route::delete('/subjects/{subject}', [SubjectController::class, 'destroy']);
-        });
+        Route::post('/subjects', [SubjectController::class, 'store']);
+        Route::put('/subjects/{subject}', [SubjectController::class, 'update']);
+        Route::delete('/subjects/{subject}', [SubjectController::class, 'destroy']);
 
         // Phase 3: Students, Teachers & Assignments
         Route::get('/students', [StudentController::class, 'index']);
         Route::get('/students/{student}', [StudentController::class, 'show']);
-        Route::post('/students', [StudentController::class, 'store'])->middleware('role:super_admin,school_admin,principal');
-        Route::put('/students/{student}', [StudentController::class, 'update'])->middleware('role:super_admin,school_admin,principal');
-        Route::post('/students/promote', [StudentController::class, 'promote'])->middleware('role:super_admin,school_admin,principal');
+        Route::post('/students', [StudentController::class, 'store']);
+        Route::put('/students/{student}', [StudentController::class, 'update']);
+        Route::post('/students/promote', [StudentController::class, 'promote']);
 
         Route::get('/teachers', [TeacherController::class, 'index']);
         Route::get('/class-assignments', [TeacherController::class, 'assignments']);
 
         // Phase 4: QR Student ID & Scanning
         Route::get('/students/{student}/qr-code', [QrCodeController::class, 'show']);
-        Route::post('/students/{student}/qr-code/regenerate', [QrCodeController::class, 'regenerate'])
-            ->middleware('role:super_admin,school_admin,principal');
-        Route::post('/qr/scan', [QrCodeController::class, 'scan'])
-            ->middleware('role:super_admin,school_admin,principal,teacher');
+        Route::post('/students/{student}/qr-code/regenerate', [QrCodeController::class, 'regenerate']);
+        Route::post('/qr/scan', [QrCodeController::class, 'scan']);
         Route::get('/qr/logs', [QrCodeController::class, 'logs']);
 
         // Phase 5: Attendance & Import
         Route::get('/attendance/students', [AttendanceController::class, 'index']);
         Route::get('/attendance/students/{student}/summary', [AttendanceController::class, 'summary']);
-        Route::post('/attendance/students', [AttendanceController::class, 'store'])
-            ->middleware('role:super_admin,school_admin,principal,teacher');
-        Route::post('/attendance/import', [AttendanceController::class, 'import'])
-            ->middleware('role:super_admin,school_admin,principal,teacher');
+        Route::post('/attendance/students', [AttendanceController::class, 'store']);
+        Route::post('/attendance/import', [AttendanceController::class, 'import']);
 
         // Phase 6: Leaves & Calendar
         Route::get('/leaves', [LeaveController::class, 'index']);
         Route::post('/leaves', [LeaveController::class, 'store']);
-        Route::post('/leaves/{leave}/review', [LeaveController::class, 'review'])
-            ->middleware('role:super_admin,school_admin,principal,teacher');
+        Route::post('/leaves/{leave}/review', [LeaveController::class, 'review']);
 
         Route::get('/calendar', [CalendarController::class, 'index']);
-        Route::post('/calendar/holidays', [CalendarController::class, 'storeHoliday'])
-            ->middleware('role:super_admin,school_admin,principal');
-        Route::post('/calendar/events', [CalendarController::class, 'storeEvent'])
-            ->middleware('role:super_admin,school_admin,principal');
+        Route::post('/calendar/holidays', [CalendarController::class, 'storeHoliday']);
+        Route::post('/calendar/events', [CalendarController::class, 'storeEvent']);
 
         // Phase 7: Circulars & Acknowledgements
         Route::get('/circulars', [CircularController::class, 'index']);
-        Route::post('/circulars', [CircularController::class, 'store'])
-            ->middleware('role:super_admin,school_admin,principal');
-        Route::post('/circulars/{circular}/acknowledge', [CircularController::class, 'acknowledge'])
-            ->middleware('role:parent');
-        Route::get('/circulars/{circular}/report', [CircularController::class, 'report'])
-            ->middleware('role:super_admin,school_admin,principal');
+        Route::post('/circulars', [CircularController::class, 'store']);
+        Route::post('/circulars/{circular}/acknowledge', [CircularController::class, 'acknowledge']);
+        Route::get('/circulars/{circular}/report', [CircularController::class, 'report']);
 
         // Phase 8 & 9: Fees, Payments & Accounting
         Route::get('/fees/dues', [FeePaymentController::class, 'dues']);
         Route::post('/payments/order', [FeePaymentController::class, 'createOrder']);
         Route::post('/payments/verify', [FeePaymentController::class, 'verify']);
 
-        Route::middleware('role:super_admin,school_admin')->prefix('accounting')->group(function () {
+        Route::prefix('accounting')->group(function () {
             Route::get('/accounts', [AccountingController::class, 'accounts']);
             Route::get('/summary', [AccountingController::class, 'summary']);
             Route::post('/expenses', [AccountingController::class, 'storeExpense']);
@@ -133,27 +120,20 @@ Route::prefix('v1')->group(function () {
 
         // Phase 10: Exams & Analytics
         Route::get('/examinations', [ExamController::class, 'index']);
-        Route::post('/marks', [ExamController::class, 'enterMarks'])
-            ->middleware('role:super_admin,school_admin,principal,teacher');
-        Route::post('/examinations/{examination}/publish', [ExamController::class, 'publish'])
-            ->middleware('role:super_admin,school_admin,principal');
+        Route::post('/marks', [ExamController::class, 'enterMarks']);
+        Route::post('/examinations/{examination}/publish', [ExamController::class, 'publish']);
         Route::get('/analytics/student/{student}', [ExamController::class, 'analytics']);
 
         // Phase 11: Homework & Timetables
         Route::get('/homework', [HomeworkTimetableController::class, 'homeworkIndex']);
-        Route::post('/homework', [HomeworkTimetableController::class, 'homeworkStore'])
-            ->middleware('role:super_admin,school_admin,principal,teacher');
-        Route::post('/homework/{homework}/submit', [HomeworkTimetableController::class, 'submitHomework'])
-            ->middleware('role:student,parent');
+        Route::post('/homework', [HomeworkTimetableController::class, 'homeworkStore']);
+        Route::post('/homework/{homework}/submit', [HomeworkTimetableController::class, 'submitHomework']);
         Route::get('/timetables', [HomeworkTimetableController::class, 'timetableIndex']);
 
         // Phase 12: Admissions & Certificates
-        Route::get('/admissions', [AdmissionCertificateController::class, 'admissionIndex'])
-            ->middleware('role:super_admin,school_admin,principal');
-        Route::post('/admissions/{application}/review', [AdmissionCertificateController::class, 'reviewAdmission'])
-            ->middleware('role:super_admin,school_admin,principal');
-        Route::post('/certificates/issue', [AdmissionCertificateController::class, 'issueCertificate'])
-            ->middleware('role:super_admin,school_admin,principal');
+        Route::get('/admissions', [AdmissionCertificateController::class, 'admissionIndex']);
+        Route::post('/admissions/{application}/review', [AdmissionCertificateController::class, 'reviewAdmission']);
+        Route::post('/certificates/issue', [AdmissionCertificateController::class, 'issueCertificate']);
 
         // Phase 13: Notifications & Messaging
         Route::get('/notifications', [CommunicationController::class, 'notifications']);
@@ -163,7 +143,6 @@ Route::prefix('v1')->group(function () {
 
         // Phase 14: Library
         Route::get('/library/books', [TransportLibraryController::class, 'libraryBooks']);
-        Route::post('/library/issue', [TransportLibraryController::class, 'issueBook'])
-            ->middleware('role:super_admin,school_admin');
+        Route::post('/library/issue', [TransportLibraryController::class, 'issueBook']);
     });
 });

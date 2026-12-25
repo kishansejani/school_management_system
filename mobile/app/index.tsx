@@ -16,7 +16,7 @@ export default function Index() {
   }
 
   if (!user) return <Redirect href="/(auth)/login" />;
-  if (user.role === 'teacher') return <Redirect href="/(teacher)" />;
+  if (['super_admin', 'school_admin', 'principal', 'teacher'].includes(user.role)) return <Redirect href="/(teacher)" />;
   if (user.role === 'student') return <Redirect href="/(student)" />;
   return <Redirect href="/(parent)" />;
 }
