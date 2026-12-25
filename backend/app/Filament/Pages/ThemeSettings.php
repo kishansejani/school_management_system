@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Enums\UserRole;
 use App\Services\ThemeService;
 use Filament\Forms\Components\ColorPicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -24,9 +25,9 @@ class ThemeSettings extends Page implements HasForms
 
     protected static string|\UnitEnum|null $navigationGroup = 'Settings';
 
-    protected static ?string $navigationLabel = 'Theme & Razorpay Settings';
+    protected static ?string $navigationLabel = 'Theme & Branding';
 
-    protected static ?string $title = 'Theme, Color Codes & Payment Gateway';
+    protected static ?string $title = 'School Branding, Theme & Payment Settings';
 
     protected string $view = 'filament.pages.theme-settings';
 
@@ -45,6 +46,7 @@ class ThemeSettings extends Page implements HasForms
         $service = app(ThemeService::class);
         $state = array_merge(
             $service->getThemeForSchool($schoolId),
+            $service->getBranding($schoolId),
             $service->getRazorpayConfig($schoolId),
         );
 
@@ -55,65 +57,56 @@ class ThemeSettings extends Page implements HasForms
     {
         return $schema
             ->components([
-                Section::make('Main System Colors (Buttons & Accents)')
-                    ->description('These 2 main colors control all Primary and Secondary buttons, links, and accents across the entire system.')
+                Section::make('School Branding')
+                    ->description('Configure school name, sidebar subtitle, logo, and browser favicon.')
                     ->columns(2)
                     ->schema([
-                        ColorPicker::make('primary_color')
-                            ->label('Primary Color (Primary Buttons & Active States)')
-                            ->required(),
-                        ColorPicker::make('secondary_color')
-                            ->label('Secondary Color (Secondary Buttons & Accents)')
-                            ->required(),
+                        TextInput::make('brand_name')->label('School Name')->required()->maxLength(120),
+                        TextInput::make('sidebar_subtitle')->label('Sidebar Subtitle')->default('School Management')->maxLength(80),
+                        FileUpload::make('logo_path')
+                            ->label('School Logo')
+                            ->image()
+                            ->disk('public')
+                            ->directory('branding'),
+                        FileUpload::make('favicon_path')
+                            ->label('Browser Favicon')
+                            ->image()
+                            ->disk('public')
+                            ->directory('branding'),
                     ]),
-                Section::make('Sidebar & Header Colors')
-                    ->description('Customize the navigation sidebar and top header bar colors.')
-                    ->columns(2)
+                Section::make('Theme Customizer (Colors)')
+                    ->description('Control the Active/Primary color, Accent/Icon gold color, Sidebar colors, and Header colors.')
+                    ->columns(3)
                     ->schema([
-                        ColorPicker::make('sidebar_bg_color')->label('Sidebar Background Color')->required(),
-                        ColorPicker::make('sidebar_text_color')->label('Sidebar Text & Icon Color')->required(),
-                        ColorPicker::make('header_bg_color')->label('Header Background Color')->required(),
+                        ColorPicker::make('primary_color')->label('Active / Primary Color')->required(),
+                        ColorPicker::make('secondary_color')->label('Accent / Secondary Color')->required(),
+                        ColorPicker::make('sidebar_icon_color')->label('Sidebar & Action Icon Color')->required(),
+                        ColorPicker::make('sidebar_bg_color')->label('Sidebar Background')->required(),
+                        ColorPicker::make('sidebar_text_color')->label('Sidebar Text Color')->required(),
+                        ColorPicker::make('sidebar_active_color')->label('Sidebar Active Pill Color')->required(),
+                        ColorPicker::make('header_bg_color')->label('Header Background')->required(),
                         ColorPicker::make('header_text_color')->label('Header Text Color')->required(),
-                    ]),
-                Section::make('Appearance Mode')
-                    ->columns(2)
-                    ->schema([
                         Select::make('default_theme_mode')
-                            ->label('System Theme Mode')
+                            ->label('Appearance')
                             ->options([
-                                'light' => 'Light Mode',
-                                'dark' => 'Dark Mode',
-                                'system' => 'Follow System',
+                                'light' => 'Light',
+                                'dark' => 'Dark',
+                                'system' => 'Auto (System)',
                             ])
                             ->required(),
-                        Toggle::make('dark_mode_enabled')
-                            ->label('Allow Light / Dark Mode Switcher'),
+                        Toggle::make('dark_mode_enabled')->label('Allow Dark Mode Switcher'),
                     ]),
                 Section::make('Razorpay Payment Gateway (Test / Live)')
-                    ->description('Configure your Razorpay Key ID, Key Secret, and Webhook Secret for fee payments.')
                     ->columns(2)
                     ->schema([
                         Select::make('razorpay_mode')
                             ->label('Gateway Mode')
-                            ->options([
-                                'test' => 'Test Mode',
-                                'live' => 'Live Mode',
-                            ])
+                            ->options(['test' => 'Test Mode', 'live' => 'Live Mode'])
                             ->default('test')
                             ->required(),
-                        TextInput::make('razorpay_key_id')
-                            ->label('Razorpay Key ID (e.g. rzp_test_...)')
-                            ->maxLength(120),
-                        TextInput::make('razorpay_key_secret')
-                            ->label('Razorpay Key Secret')
-                            ->password()
-                            ->revealable()
-                            ->maxLength(120),
-                        TextInput::make('razorpay_webhook_secret')
-                            ->label('Razorpay Webhook Secret')
-                            ->password()
-                            ->revealable()
-                            ->maxLength(120),
+                        TextInput::make('razorpay_key_id')->label('Razorpay Key ID')->maxLength(120),
+                        TextInput::make('razorpay_key_secret')->label('Razorpay Key Secret')->password()->revealable()->maxLength(120),
+                        TextInput::make('razorpay_webhook_secret')->label('Razorpay Webhook Secret')->password()->revealable()->maxLength(120),
                     ]),
             ])
             ->statePath('data');
@@ -132,10 +125,11 @@ class ThemeSettings extends Page implements HasForms
             $themeService->updateSchoolTheme($schoolId, $state);
         }
 
+        $themeService->updateBranding($schoolId, $state);
         $themeService->updateRazorpayConfig($schoolId, $state);
 
         Notification::make()
-            ->title('Theme & Razorpay Settings Saved')
+            ->title('Branding, Theme & Settings Saved')
             ->success()
             ->send();
 

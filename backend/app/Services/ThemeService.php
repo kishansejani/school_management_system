@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\School;
 use App\Models\SchoolSetting;
 use App\Models\SystemSetting;
 use Filament\Support\Colors\Color;
@@ -20,10 +21,19 @@ class ThemeService
         'success_color',
         'sidebar_bg_color',
         'sidebar_text_color',
+        'sidebar_icon_color',
+        'sidebar_active_color',
         'header_bg_color',
         'header_text_color',
         'default_theme_mode',
         'dark_mode_enabled',
+    ];
+
+    public const BRANDING_KEYS = [
+        'brand_name',
+        'sidebar_subtitle',
+        'logo_path',
+        'favicon_path',
     ];
 
     public const RAZORPAY_KEYS = [
@@ -33,18 +43,21 @@ class ThemeService
         'razorpay_webhook_secret',
     ];
 
+    // Exact default palette from reference design (Image 6)
     public const DEFAULT_THEME = [
-        'primary_color' => '#0F172A',
-        'secondary_color' => '#D97706',
-        'accent_color' => '#10B981',
+        'primary_color' => '#0F1E3D',
+        'secondary_color' => '#C9A25A',
+        'accent_color' => '#C9A25A',
         'danger_color' => '#EF4444',
         'warning_color' => '#F59E0B',
         'info_color' => '#3B82F6',
         'success_color' => '#22C55E',
         'sidebar_bg_color' => '#FFFFFF',
-        'sidebar_text_color' => '#334155',
+        'sidebar_text_color' => '#3C3C43',
+        'sidebar_icon_color' => '#C9A25A',
+        'sidebar_active_color' => '#0F1E3D',
         'header_bg_color' => '#FFFFFF',
-        'header_text_color' => '#0F172A',
+        'header_text_color' => '#0F1E3D',
         'default_theme_mode' => 'light',
         'dark_mode_enabled' => '1',
     ];
@@ -129,6 +142,69 @@ class ThemeService
         Cache::forget('sms_theme_' . $schoolId);
 
         return $this->getThemeForSchool($schoolId);
+    }
+
+    public function getBranding(?int $schoolId = null): array
+    {
+        $branding = [
+            'brand_name' => 'School Management System',
+            'sidebar_subtitle' => 'School Management',
+            'logo_path' => null,
+            'favicon_path' => null,
+        ];
+
+        if ($schoolId !== null && Schema::hasTable('schools')) {
+            $school = School::find($schoolId);
+            if ($school) {
+                $branding['brand_name'] = $school->name;
+                $branding['logo_path'] = $school->logo_path;
+            }
+        }
+
+        if (Schema::hasTable('system_settings')) {
+            $sys = SystemSetting::where('group', 'branding')->pluck('value', 'key')->toArray();
+            foreach ($sys as $k => $v) {
+                if ($v !== null && $v !== '') {
+                    $branding[$k] = $v;
+                }
+            }
+        }
+
+        if ($schoolId !== null && Schema::hasTable('school_settings')) {
+            $sch = SchoolSetting::withoutGlobalScopes()
+                ->where('school_id', $schoolId)
+                ->where('group', 'branding')
+                ->pluck('value', 'key')
+                ->toArray();
+            foreach ($sch as $k => $v) {
+                if ($v !== null && $v !== '') {
+                    $branding[$k] = $v;
+                }
+            }
+        }
+
+        return $branding;
+    }
+
+    public function updateBranding(?int $schoolId, array $attributes): void
+    {
+        foreach ($attributes as $key => $value) {
+            if (! in_array($key, self::BRANDING_KEYS, true)) {
+                continue;
+            }
+
+            if ($schoolId === null) {
+                SystemSetting::updateOrCreate(
+                    ['key' => $key],
+                    ['value' => (string) ($value ?? ''), 'group' => 'branding']
+                );
+            } else {
+                SchoolSetting::withoutGlobalScopes()->updateOrCreate(
+                    ['school_id' => $schoolId, 'key' => $key],
+                    ['value' => (string) ($value ?? ''), 'group' => 'branding']
+                );
+            }
+        }
     }
 
     public function getRazorpayConfig(?int $schoolId = null): array

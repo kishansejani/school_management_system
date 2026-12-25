@@ -49,7 +49,7 @@ class AuthAndTenantTest extends TestCase
     {
         $this->getJson('/api/v1/theme?school_code=JCS001')
             ->assertOk()
-            ->assertJsonPath('theme.primary_color', '#0F172A')
+            ->assertJsonPath('theme.primary_color', '#0F1E3D')
             ->assertJsonPath('theme.dark_mode_enabled', true);
     }
 

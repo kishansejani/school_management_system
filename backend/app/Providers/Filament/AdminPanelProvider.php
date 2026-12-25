@@ -29,7 +29,9 @@ class AdminPanelProvider extends PanelProvider
 {
     public function panel(Panel $panel): Panel
     {
-        $defaultTheme = app(ThemeService::class)->getThemeForSchool(null);
+        $themeService = app(ThemeService::class);
+        $defaultTheme = $themeService->getThemeForSchool(null);
+        $defaultBranding = $themeService->getBranding(null);
         $mode = match ($defaultTheme['default_theme_mode'] ?? 'light') {
             'dark' => ThemeMode::Dark,
             'system' => ThemeMode::System,
@@ -40,7 +42,26 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->brandName('School Management System')
+            ->brandName($defaultBranding['brand_name'] ?? 'School Management System')
+            ->brandLogo(function (): HtmlString {
+                $schoolId = auth()->user()?->school_id;
+                $branding = app(ThemeService::class)->getBranding($schoolId);
+                $name = e($branding['brand_name'] ?? 'School Management System');
+                $sub = e($branding['sidebar_subtitle'] ?? 'School Management');
+                $logoUrl = ! empty($branding['logo_path']) ? asset('storage/' . $branding['logo_path']) : null;
+
+                $imgHtml = $logoUrl
+                    ? '<img src="' . e($logoUrl) . '" alt="Logo" style="height:32px;width:32px;border-radius:8px;object-fit:cover;">'
+                    : '';
+
+                return new HtmlString(
+                    '<div style="display:flex;align-items:center;gap:10px;line-height:1.15;">'
+                    . $imgHtml
+                    . '<div><div style="font-weight:700;font-size:15px;color:#0F1E3D;">' . $name . '</div>'
+                    . '<div style="font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:#64748B;">' . $sub . '</div></div></div>'
+                );
+            })
+            ->favicon(! empty($defaultBranding['favicon_path']) ? asset('storage/' . $defaultBranding['favicon_path']) : null)
             ->login()
             ->sidebarCollapsibleOnDesktop()
             ->defaultThemeMode($mode)
@@ -69,6 +90,8 @@ class AdminPanelProvider extends PanelProvider
                     $secondary = e($theme['secondary_color']);
                     $sidebarBg = e($theme['sidebar_bg_color']);
                     $sidebarText = e($theme['sidebar_text_color']);
+                    $sidebarIcon = e($theme['sidebar_icon_color'] ?? '#C9A25A');
+                    $sidebarActive = e($theme['sidebar_active_color'] ?? $primary);
                     $headerBg = e($theme['header_bg_color']);
                     $headerText = e($theme['header_text_color']);
                     $mode = e($theme['default_theme_mode'] ?? 'light');
@@ -77,8 +100,9 @@ class AdminPanelProvider extends PanelProvider
 <script>
     (function() {
         var mode = '{$mode}';
-        if (!localStorage.getItem('theme')) {
+        if (!localStorage.getItem('sms_theme_locked')) {
             localStorage.setItem('theme', mode);
+            localStorage.setItem('sms_theme_locked', '1');
         }
     })();
 </script>
@@ -88,51 +112,77 @@ class AdminPanelProvider extends PanelProvider
         --jc-secondary: {$secondary};
         --jc-sidebar-bg: {$sidebarBg};
         --jc-sidebar-text: {$sidebarText};
+        --jc-sidebar-icon: {$sidebarIcon};
+        --jc-sidebar-active: {$sidebarActive};
         --jc-header-bg: {$headerBg};
         --jc-header-text: {$headerText};
     }
+    html:not(.dark) body,
+    html:not(.dark) .fi-layout {
+        background-color: #F4F6FA !important;
+    }
+    /* Primary & Secondary Pill Buttons (Image 5 & 6) */
     .fi-btn.fi-color-primary,
     button[type="submit"].fi-btn {
         background-color: var(--jc-primary) !important;
         border-color: var(--jc-primary) !important;
         color: #ffffff !important;
-        border-radius: 0.6rem !important;
+        border-radius: 9999px !important;
+        padding-left: 1.15rem !important;
+        padding-right: 1.15rem !important;
     }
     .fi-btn.fi-color-gray,
     .fi-btn.fi-color-info {
-        background-color: var(--jc-secondary) !important;
-        border-color: var(--jc-secondary) !important;
-        color: #ffffff !important;
-        border-radius: 0.6rem !important;
+        background-color: #ffffff !important;
+        border: 1px solid #e2e8f0 !important;
+        color: var(--jc-primary) !important;
+        border-radius: 9999px !important;
     }
+    /* Sidebar (Image 3 & 6) */
     .fi-sidebar {
         background-color: var(--jc-sidebar-bg) !important;
         color: var(--jc-sidebar-text) !important;
-        border-right: 1px solid #e2e8f0;
+        border-right: 1px solid #E5E7EB !important;
     }
     .fi-sidebar .fi-sidebar-item-label,
     .fi-sidebar .fi-sidebar-group-label,
-    .fi-sidebar .fi-sidebar-item-icon,
-    .fi-sidebar-header .fi-logo,
     .fi-sidebar button {
         color: var(--jc-sidebar-text) !important;
     }
+    .fi-sidebar .fi-sidebar-item-icon {
+        color: var(--jc-sidebar-icon) !important;
+    }
+    .fi-sidebar .fi-sidebar-item-btn:hover {
+        background-color: rgba(0, 0, 0, 0.04) !important;
+        border-radius: 9999px !important;
+    }
     .fi-sidebar .fi-sidebar-item-active > a {
-        background-color: var(--jc-primary) !important;
+        background-color: var(--jc-sidebar-active) !important;
         color: #ffffff !important;
         border-radius: 9999px !important;
+        box-shadow: 0 4px 10px rgba(15, 30, 61, 0.18);
     }
     .fi-sidebar .fi-sidebar-item-active > a .fi-sidebar-item-label,
     .fi-sidebar .fi-sidebar-item-active > a .fi-sidebar-item-icon {
         color: #ffffff !important;
     }
+    /* Top Header (Image 3) */
     .fi-topbar > nav {
         background-color: var(--jc-header-bg) !important;
         color: var(--jc-header-text) !important;
-        border-bottom: 1px solid #e2e8f0;
+        border-bottom: 1px solid #E5E7EB !important;
     }
-    .fi-topbar > nav * {
-        color: var(--jc-header-text);
+    /* Table & Card Look (Image 5) */
+    .fi-ta-ctn,
+    .fi-section {
+        border-radius: 16px !important;
+        border: 1px solid #E5E7EB !important;
+        box-shadow: 0 2px 10px rgba(15, 30, 61, 0.04) !important;
+    }
+    .fi-pagination-item-active > button {
+        background-color: var(--jc-primary) !important;
+        color: #ffffff !important;
+        border-radius: 8px !important;
     }
 </style>
 HTML;
@@ -148,7 +198,8 @@ HTML;
         Livewire.on('sms-theme-updated', (event) => {
             const mode = event.mode || 'light';
             localStorage.setItem('theme', mode);
-            setTimeout(() => window.location.reload(), 600);
+            localStorage.setItem('sms_theme_locked', '1');
+            setTimeout(() => window.location.reload(), 500);
         });
     });
 </script>
