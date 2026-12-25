@@ -1,0 +1,10 @@
+.DS_Store
+Thumbs.db
+.env
+backend/.env
+backend/vendor/
+backend/node_modules/
+backend/storage/*.key
+backend/database/*.sqlite
+mobile/node_modules/
+mobile/.expo/
