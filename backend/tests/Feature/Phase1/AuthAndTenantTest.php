@@ -9,8 +9,11 @@ use App\Models\User;
 use Database\Seeders\DemoSchoolSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Database\Seeders\SystemSettingSeeder;
+use Filament\Auth\Pages\Login;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Livewire\Livewire;
 use Tests\TestCase;
 
 class AuthAndTenantTest extends TestCase
@@ -26,6 +29,12 @@ class AuthAndTenantTest extends TestCase
             SystemSettingSeeder::class,
             DemoSchoolSeeder::class,
         ]);
+    }
+
+    public function test_root_redirects_to_admin_login(): void
+    {
+        $this->get('/')
+            ->assertRedirect('/admin');
     }
 
     public function test_health_endpoint_returns_ok(): void
@@ -47,8 +56,8 @@ class AuthAndTenantTest extends TestCase
     public function test_user_can_login_fetch_profile_update_fcm_and_logout(): void
     {
         $login = $this->postJson('/api/v1/auth/login', [
-            'login' => 'admin@jcs001.junichat.test',
-            'password' => 'Password@123',
+            'login' => 'admin@gmail.com',
+            'password' => 'admin@123',
             'school_code' => 'JCS001',
             'device_name' => 'phpunit',
         ]);
@@ -63,7 +72,7 @@ class AuthAndTenantTest extends TestCase
         $this->withToken($token)
             ->getJson('/api/v1/auth/me')
             ->assertOk()
-            ->assertJsonPath('user.email', 'admin@jcs001.junichat.test')
+            ->assertJsonPath('user.email', 'admin@gmail.com')
             ->assertJsonPath('academic_year.name', '2026-2027');
 
         $this->withToken($token)
@@ -71,7 +80,7 @@ class AuthAndTenantTest extends TestCase
             ->assertOk();
 
         $this->assertDatabaseHas('users', [
-            'email' => 'admin@jcs001.junichat.test',
+            'email' => 'admin@gmail.com',
             'fcm_token' => 'fcm-test-token-123',
         ]);
 
@@ -82,8 +91,8 @@ class AuthAndTenantTest extends TestCase
 
     public function test_school_admin_can_update_theme_colors_but_teacher_cannot(): void
     {
-        $admin = User::where('email', 'admin@jcs001.junichat.test')->firstOrFail();
-        $teacher = User::where('email', 'teacher@jcs001.junichat.test')->firstOrFail();
+        $admin = User::where('email', 'admin@gmail.com')->firstOrFail();
+        $teacher = User::where('email', 'schoolstaff@gmail.com')->firstOrFail();
 
         $this->actingAs($teacher, 'sanctum')
             ->putJson('/api/v1/school/theme', ['primary_color' => '#112233'])
@@ -112,7 +121,7 @@ class AuthAndTenantTest extends TestCase
             'is_active' => true,
         ]);
 
-        $admin = User::where('email', 'admin@jcs001.junichat.test')->firstOrFail();
+        $admin = User::where('email', 'admin@gmail.com')->firstOrFail();
 
         $this->actingAs($admin, 'sanctum')
             ->withHeader('X-School-Id', (string) $otherSchool->id)
@@ -136,25 +145,25 @@ class AuthAndTenantTest extends TestCase
             'role_id' => $role->id,
             'name' => 'Inactive Admin',
             'email' => 'inactive@ina001.test',
-            'password' => Hash::make('Password@123'),
+            'password' => Hash::make('admin@123'),
             'is_active' => true,
         ]);
 
         $this->postJson('/api/v1/auth/login', [
             'login' => 'inactive@ina001.test',
-            'password' => 'Password@123',
+            'password' => 'admin@123',
             'school_code' => 'INA001',
         ])->assertForbidden();
     }
 
     public function test_filament_admin_login_succeeds_for_super_admin_and_school_admin(): void
     {
-        \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('admin'));
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
 
-        \Livewire\Livewire::test(\Filament\Auth\Pages\Login::class)
+        Livewire::test(Login::class)
             ->fillForm([
-                'email' => 'superadmin@junichat.test',
-                'password' => 'Password@123',
+                'email' => 'superadmin@gmail.com',
+                'password' => 'admin@123',
             ])
             ->call('authenticate')
             ->assertHasNoFormErrors()
@@ -162,10 +171,10 @@ class AuthAndTenantTest extends TestCase
 
         auth()->logout();
 
-        \Livewire\Livewire::test(\Filament\Auth\Pages\Login::class)
+        Livewire::test(Login::class)
             ->fillForm([
-                'email' => 'admin@jcs001.junichat.test',
-                'password' => 'Password@123',
+                'email' => 'admin@gmail.com',
+                'password' => 'admin@123',
             ])
             ->call('authenticate')
             ->assertHasNoFormErrors()

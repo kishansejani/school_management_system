@@ -16,16 +16,17 @@ class DemoSchoolSeeder extends Seeder
     public function run(): void
     {
         $roles = Role::pluck('id', 'name');
+        $defaultPassword = Hash::make('admin@123');
 
         // 1. Platform Super Admin
         User::updateOrCreate(
-            ['email' => 'superadmin@junichat.test'],
+            ['email' => 'superadmin@gmail.com'],
             [
                 'school_id' => null,
                 'role_id' => $roles[UserRole::SuperAdmin->value],
-                'name' => 'JuniChat Super Admin',
+                'name' => 'Super Admin',
                 'phone' => '9000000001',
-                'password' => Hash::make('Password@123'),
+                'password' => $defaultPassword,
                 'is_active' => true,
             ]
         );
@@ -36,7 +37,7 @@ class DemoSchoolSeeder extends Seeder
             [
                 'name' => 'JuniChat International School',
                 'slug' => 'junichat-international-school',
-                'email' => 'info@jcs001.junichat.test',
+                'email' => 'admin@gmail.com',
                 'phone' => '9876543210',
                 'address' => '100 Education Avenue',
                 'city' => 'Ahmedabad',
@@ -64,11 +65,11 @@ class DemoSchoolSeeder extends Seeder
 
         // 5. Demo Users for Each School Role
         $demoUsers = [
-            ['email' => 'admin@jcs001.junichat.test', 'name' => 'School Admin', 'role' => UserRole::SchoolAdmin->value, 'phone' => '9000000002'],
-            ['email' => 'principal@jcs001.junichat.test', 'name' => 'School Principal', 'role' => UserRole::Principal->value, 'phone' => '9000000003'],
-            ['email' => 'teacher@jcs001.junichat.test', 'name' => 'Demo Teacher', 'role' => UserRole::Teacher->value, 'phone' => '9000000004'],
-            ['email' => 'parent@jcs001.junichat.test', 'name' => 'Demo Parent', 'role' => UserRole::Parent->value, 'phone' => '9000000005'],
-            ['email' => 'student@jcs001.junichat.test', 'name' => 'Demo Student', 'role' => UserRole::Student->value, 'phone' => '9000000006'],
+            ['email' => 'admin@gmail.com', 'name' => 'School Admin', 'role' => UserRole::SchoolAdmin->value, 'phone' => '9000000002'],
+            ['email' => 'principal@gmail.com', 'name' => 'School Principal', 'role' => UserRole::Principal->value, 'phone' => '9000000003'],
+            ['email' => 'schoolstaff@gmail.com', 'name' => 'School Staff', 'role' => UserRole::Teacher->value, 'phone' => '9000000004'],
+            ['email' => 'parent@gmail.com', 'name' => 'Demo Parent', 'role' => UserRole::Parent->value, 'phone' => '9000000005'],
+            ['email' => 'student@gmail.com', 'name' => 'Demo Student', 'role' => UserRole::Student->value, 'phone' => '9000000006'],
         ];
 
         foreach ($demoUsers as $item) {
@@ -79,7 +80,7 @@ class DemoSchoolSeeder extends Seeder
                     'role_id' => $roles[$item['role']],
                     'name' => $item['name'],
                     'phone' => $item['phone'],
-                    'password' => Hash::make('Password@123'),
+                    'password' => $defaultPassword,
                     'is_active' => true,
                 ]
             );
