@@ -22,6 +22,8 @@ class SchoolResource extends Resource
 {
     protected static ?string $model = School::class;
 
+    protected static ?string $recordTitleAttribute = 'name';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingOffice2;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Platform';

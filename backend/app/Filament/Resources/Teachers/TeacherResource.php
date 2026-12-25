@@ -18,6 +18,13 @@ class TeacherResource extends Resource
 {
     protected static ?string $model = Teacher::class;
 
+    protected static ?string $recordTitleAttribute = 'employee_id';
+
+    public static function getGloballySearchableAttributes(): array
+    {
+        return ['employee_id', 'user.name', 'qualification', 'specialization'];
+    }
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedAcademicCap;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Students & Staff';

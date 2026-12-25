@@ -5,7 +5,13 @@ namespace App\Providers;
 use App\Services\TenantContext;
 use App\Services\ThemeService;
 use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\Select;
+use Filament\Support\Facades\FilamentView;
 use Filament\Tables\Table;
+use Filament\Tables\View\TablesRenderHook;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -18,20 +24,27 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        EditAction::configureUsing(fn (EditAction $action): EditAction => $action->iconButton());
+        DeleteAction::configureUsing(fn (DeleteAction $action): DeleteAction => $action->iconButton());
+        Select::configureUsing(fn (Select $select): Select => $select->native(false));
+
         Table::configureUsing(function (Table $table): void {
             $table
                 ->paginated([10, 20, 50, 100])
                 ->defaultPaginationPageOption(10)
-                ->reorderableColumns()
                 ->deferColumnManager(false)
-                ->striped()
-                ->pushHeaderActions([
-                    Action::make('print_pdf')
-                        ->label('PDF / Print')
-                        ->icon('heroicon-o-printer')
-                        ->color('gray')
-                        ->extraAttributes(['onclick' => 'window.print(); return false;']),
-                ]);
+                ->striped(false)
+                ->columnManagerTriggerAction(fn (Action $action): Action => $action
+                    ->label('Columns')
+                    ->button()
+                    ->color('gray')
+                    ->icon('heroicon-o-view-columns')
+                );
         });
+
+        FilamentView::registerRenderHook(
+            TablesRenderHook::TOOLBAR_END,
+            fn (): HtmlString => new HtmlString(view('filament.theme.table-toolbar-end')->render())
+        );
     }
 }

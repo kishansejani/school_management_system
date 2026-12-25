@@ -15,6 +15,15 @@ class ThemeService
         'primary_color',
         'secondary_color',
         'accent_color',
+        'process_btn_bg',
+        'process_btn_hover_bg',
+        'cancel_btn_bg',
+        'cancel_btn_hover_bg',
+        'cancel_btn_text',
+        'dropdown_active_text',
+        'dropdown_active_bg',
+        'subtab_active_bg',
+        'subtab_active_text',
         'danger_color',
         'warning_color',
         'info_color',
@@ -23,8 +32,17 @@ class ThemeService
         'sidebar_text_color',
         'sidebar_icon_color',
         'sidebar_active_color',
+        'sidebar_hover_color',
         'header_bg_color',
         'header_text_color',
+        'icon_color',
+        'icon_color_view',
+        'icon_color_edit',
+        'icon_color_delete',
+        'icon_color_toggle',
+        'icon_color_print',
+        'shadow_color',
+        'active_preset',
         'default_theme_mode',
         'dark_mode_enabled',
     ];
@@ -43,21 +61,39 @@ class ThemeService
         'razorpay_webhook_secret',
     ];
 
-    // Exact default palette from reference design (Image 6)
+    // Exact default palette from Image 3 (School Navy)
     public const DEFAULT_THEME = [
         'primary_color' => '#0F1E3D',
         'secondary_color' => '#C9A25A',
         'accent_color' => '#C9A25A',
+        'process_btn_bg' => '#0F1E3D',
+        'process_btn_hover_bg' => '#0A1429',
+        'cancel_btn_bg' => 'rgba(255, 255, 255, 0.35)',
+        'cancel_btn_hover_bg' => 'rgba(255, 255, 255, 0.55)',
+        'cancel_btn_text' => '#0F1E3D',
+        'dropdown_active_text' => '#0F1E3D',
+        'dropdown_active_bg' => 'rgba(15, 30, 61, 0.08)',
+        'subtab_active_bg' => '#0F1E3D',
+        'subtab_active_text' => '#ffffff',
         'danger_color' => '#EF4444',
         'warning_color' => '#F59E0B',
         'info_color' => '#3B82F6',
         'success_color' => '#22C55E',
-        'sidebar_bg_color' => '#FFFFFF',
-        'sidebar_text_color' => '#3C3C43',
+        'sidebar_bg_color' => 'rgba(255, 255, 255, 0.35)',
+        'sidebar_text_color' => '#3c3c43',
         'sidebar_icon_color' => '#C9A25A',
         'sidebar_active_color' => '#0F1E3D',
-        'header_bg_color' => '#FFFFFF',
+        'sidebar_hover_color' => 'rgba(0, 0, 0, 0.04)',
+        'header_bg_color' => 'rgba(255, 255, 255, 0.35)',
         'header_text_color' => '#0F1E3D',
+        'icon_color' => '#C9A25A',
+        'icon_color_view' => '#C9A25A',
+        'icon_color_edit' => '#C9A25A',
+        'icon_color_delete' => '#C9A25A',
+        'icon_color_toggle' => '#C9A25A',
+        'icon_color_print' => '#C9A25A',
+        'shadow_color' => '#0F1E3D',
+        'active_preset' => 'School Navy',
         'default_theme_mode' => 'light',
         'dark_mode_enabled' => '1',
     ];
@@ -142,6 +178,41 @@ class ThemeService
         Cache::forget('sms_theme_' . $schoolId);
 
         return $this->getThemeForSchool($schoolId);
+    }
+
+    public function resetThemeDefaults(?int $schoolId = null): array
+    {
+        if ($schoolId === null) {
+            return $this->updateSystemTheme(self::DEFAULT_THEME);
+        }
+
+        SchoolSetting::withoutGlobalScopes()
+            ->where('school_id', $schoolId)
+            ->where('group', 'theme')
+            ->delete();
+
+        Cache::forget('sms_theme_' . $schoolId);
+
+        return $this->getThemeForSchool($schoolId);
+    }
+
+    public function applyThemeToEveryone(array $attributes): array
+    {
+        $updated = $this->updateSystemTheme($attributes);
+
+        if (Schema::hasTable('school_settings')) {
+            SchoolSetting::withoutGlobalScopes()
+                ->where('group', 'theme')
+                ->delete();
+        }
+
+        if (Schema::hasTable('schools')) {
+            foreach (School::pluck('id') as $sid) {
+                Cache::forget('sms_theme_' . $sid);
+            }
+        }
+
+        return $updated;
     }
 
     public function getBranding(?int $schoolId = null): array

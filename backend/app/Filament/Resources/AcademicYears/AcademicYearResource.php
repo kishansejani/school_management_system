@@ -20,6 +20,8 @@ class AcademicYearResource extends Resource
 {
     protected static ?string $model = AcademicYear::class;
 
+    protected static ?string $recordTitleAttribute = 'name';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 
     protected static string|\UnitEnum|null $navigationGroup = 'Academics';
