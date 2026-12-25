@@ -24,6 +24,18 @@ class ThemeService
         'header_text_color',
         'default_theme_mode',
         'dark_mode_enabled',
+        'sidebar_menu_order',
+    ];
+
+    public const DEFAULT_SIDEBAR_ORDER = [
+        'Dashboard',
+        'Academics',
+        'Students & Staff',
+        'Attendance & Leave',
+        'Fees & Accounting',
+        'Exams & Results',
+        'Communication',
+        'Settings',
     ];
 
     public const DEFAULT_THEME = [
@@ -48,6 +60,7 @@ class ThemeService
 
         return Cache::remember($cacheKey, 300, function () use ($schoolId) {
             $theme = self::DEFAULT_THEME;
+            $theme['sidebar_menu_order'] = self::DEFAULT_SIDEBAR_ORDER;
 
             if (Schema::hasTable('system_settings')) {
                 $system = SystemSetting::query()
@@ -57,7 +70,9 @@ class ThemeService
 
                 foreach ($system as $key => $value) {
                     if ($value !== null && $value !== '') {
-                        $theme[$key] = $value;
+                        $theme[$key] = $key === 'sidebar_menu_order'
+                            ? (json_decode($value, true) ?: self::DEFAULT_SIDEBAR_ORDER)
+                            : $value;
                     }
                 }
             }
@@ -71,7 +86,9 @@ class ThemeService
 
                 foreach ($school as $key => $value) {
                     if ($value !== null && $value !== '') {
-                        $theme[$key] = $value;
+                        $theme[$key] = $key === 'sidebar_menu_order'
+                            ? (json_decode($value, true) ?: self::DEFAULT_SIDEBAR_ORDER)
+                            : $value;
                     }
                 }
             }
@@ -89,10 +106,12 @@ class ThemeService
                 continue;
             }
 
+            $stored = $this->serializeValue($key, $value);
+
             SystemSetting::updateOrCreate(
                 ['key' => $key],
                 [
-                    'value' => is_bool($value) ? ($value ? '1' : '0') : (string) $value,
+                    'value' => $stored,
                     'group' => 'theme',
                 ]
             );
@@ -110,10 +129,12 @@ class ThemeService
                 continue;
             }
 
+            $stored = $this->serializeValue($key, $value);
+
             SchoolSetting::withoutGlobalScopes()->updateOrCreate(
                 ['school_id' => $schoolId, 'key' => $key],
                 [
-                    'value' => is_bool($value) ? ($value ? '1' : '0') : (string) $value,
+                    'value' => $stored,
                     'group' => 'theme',
                 ]
             );
@@ -130,10 +151,23 @@ class ThemeService
 
         return [
             'primary' => Color::hex($theme['primary_color']),
+            'info' => Color::hex($theme['secondary_color']),
             'danger' => Color::hex($theme['danger_color']),
             'warning' => Color::hex($theme['warning_color']),
-            'info' => Color::hex($theme['info_color']),
             'success' => Color::hex($theme['success_color']),
         ];
+    }
+
+    private function serializeValue(string $key, mixed $value): string
+    {
+        if ($key === 'sidebar_menu_order' && is_array($value)) {
+            return json_encode(array_values($value));
+        }
+
+        if (is_bool($value)) {
+            return $value ? '1' : '0';
+        }
+
+        return (string) $value;
     }
 }
