@@ -16,10 +16,19 @@ class ParentProfile extends Model
     protected $fillable = [
         'school_id',
         'user_id',
+        'family_name',
         'occupation',
         'emergency_contact',
         'address',
+        'metadata',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'metadata' => 'array',
+        ];
+    }
 
     public function user(): BelongsTo
     {

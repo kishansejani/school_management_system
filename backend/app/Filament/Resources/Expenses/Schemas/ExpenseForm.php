@@ -14,12 +14,11 @@ class ExpenseForm
     {
         return $schema
             ->components([
-                Select::make('school_id')
-                    ->relationship('school', 'name')
-                    ->required(),
-                TextInput::make('expense_category_id')
+                Select::make('expense_category_id')
+                    ->label('Expense Category')
+                    ->options(fn () => \App\Models\ExpenseCategory::pluck('name', 'id')->toArray())
                     ->required()
-                    ->numeric(),
+                    ->searchable(),
                 TextInput::make('amount')
                     ->required()
                     ->numeric(),

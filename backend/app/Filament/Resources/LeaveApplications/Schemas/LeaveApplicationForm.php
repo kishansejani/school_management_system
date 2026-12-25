@@ -15,16 +15,15 @@ class LeaveApplicationForm
     {
         return $schema
             ->components([
-                Select::make('school_id')
-                    ->relationship('school', 'name')
-                    ->required(),
                 Select::make('student_id')
                     ->relationship('student', 'id'),
                 Select::make('teacher_id')
                     ->relationship('teacher', 'id'),
-                TextInput::make('applicant_user_id')
+                Select::make('applicant_user_id')
+                    ->label('Applicant')
+                    ->options(fn () => \App\Models\User::pluck('name', 'id')->toArray())
                     ->required()
-                    ->numeric(),
+                    ->searchable(),
                 TextInput::make('leave_type')
                     ->required()
                     ->default('sick'),

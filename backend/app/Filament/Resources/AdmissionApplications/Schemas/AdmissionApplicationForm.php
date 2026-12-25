@@ -13,12 +13,11 @@ class AdmissionApplicationForm
     {
         return $schema
             ->components([
-                Select::make('school_id')
-                    ->relationship('school', 'name')
-                    ->required(),
-                TextInput::make('academic_year_id')
+                Select::make('academic_year_id')
+                    ->label('Academic Year')
+                    ->options(fn () => \App\Models\AcademicYear::pluck('name', 'id')->toArray())
                     ->required()
-                    ->numeric(),
+                    ->searchable(),
                 Select::make('standard_id')
                     ->relationship('standard', 'name')
                     ->required(),
@@ -42,8 +41,10 @@ class AdmissionApplicationForm
                     ->required(),
                 Textarea::make('remarks')
                     ->columnSpanFull(),
-                TextInput::make('admitted_student_id')
-                    ->numeric(),
+                Select::make('admitted_student_id')
+                    ->label('Admitted Student')
+                    ->options(fn () => \App\Models\Student::all()->pluck('full_name', 'id')->toArray())
+                    ->searchable(),
             ]);
     }
 }

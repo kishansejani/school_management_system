@@ -19,7 +19,7 @@ class AcademicYearsTable
                 TextColumn::make('name')->searchable()->sortable()->toggleable(),
                 TextColumn::make('start_date')->date()->sortable()->toggleable(),
                 TextColumn::make('end_date')->date()->sortable()->toggleable(),
-                IconColumn::make('is_current')->boolean()->sortable()->toggleable(),
+                TextColumn::make('is_current')->label('Status')->badge()->formatStateUsing(fn (bool $state): string => $state ? 'Active' : 'Inactive')->color(fn (bool $state): string => $state ? 'success' : 'gray')->sortable()->toggleable(),
                 TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->recordActions([

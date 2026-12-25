@@ -22,7 +22,14 @@
     $iconDelete = e($theme['icon_color_delete'] ?? '#C9A25A');
     $shadowColor = e($theme['shadow_color'] ?? '#0F1E3D');
     $mode = e($theme['default_theme_mode'] ?? 'light');
+    $faviconPath = $branding['favicon_path'] ?? null;
+    $faviconUrl = ! empty($faviconPath) ? asset('storage/' . ltrim($faviconPath, '/')) . '?v=' . md5($faviconPath) : null;
 @endphp
+
+@if ($faviconUrl)
+    <link rel="icon" href="{{ $faviconUrl }}">
+    <link rel="shortcut icon" href="{{ $faviconUrl }}">
+@endif
 
 <script>
     (function() {
@@ -415,7 +422,7 @@
         background-color: var(--jc-process-bg) !important;
         border-color: var(--jc-process-bg) !important;
         color: #ffffff !important;
-        border-radius: 9999px !important;
+        border-radius: 10px !important;
         padding-left: 1.25rem !important;
         padding-right: 1.25rem !important;
         font-weight: 600 !important;
@@ -489,19 +496,21 @@
         background: transparent !important;
         border: none !important;
         box-shadow: none !important;
+        max-width: 920px;
+        margin: 0 auto;
     }
     .fi-fo-wizard-header {
-        background: #FFFFFF !important;
+        background: #F8FAFC !important;
         border: 1px solid #E5E7EB !important;
         border-radius: 16px !important;
-        padding: 16px 24px !important;
+        padding: 14px 24px !important;
         margin-bottom: 18px !important;
-        box-shadow: 0 2px 10px rgba(15, 30, 61, 0.03) !important;
+        box-shadow: none !important;
     }
     .fi-fo-wizard-header-step-indicator {
-        background-color: #F1F5F9 !important;
+        background-color: #FFFFFF !important;
         color: #64748B !important;
-        border-color: #E2E8F0 !important;
+        border: 1.5px solid #CBD5E1 !important;
     }
     .fi-fo-wizard-header-step.fi-active .fi-fo-wizard-header-step-indicator {
         background-color: var(--jc-primary, #0F1E3D) !important;
@@ -518,15 +527,20 @@
         font-weight: 600 !important;
     }
     .fi-fo-wizard-step {
-        background: #FFFFFF !important;
-        border: 1px solid #E5E7EB !important;
-        border-radius: 16px !important;
-        padding: 22px 24px !important;
+        background: transparent !important;
+        border: none !important;
+        padding: 4px 0 12px !important;
     }
-    html.dark .fi-fo-wizard-header,
-    html.dark .fi-fo-wizard-step {
-        background: #111827 !important;
-        border-color: #1F2937 !important;
+    .fi-fo-wizard-footer {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        padding-top: 14px !important;
+        border-top: 1px solid #F1F5F9 !important;
+    }
+    html.dark .fi-fo-wizard-header {
+        background: #1E293B !important;
+        border-color: #334155 !important;
     }
 
     /* Inner Table Card (Image 1 Red Boxes #7 - #12) */

@@ -21,7 +21,7 @@ class DivisionsTable
                 TextColumn::make('name')->label('Division')->searchable()->sortable()->toggleable(),
                 TextColumn::make('capacity')->sortable()->toggleable(),
                 TextColumn::make('classTeacher.name')->label('Class Teacher')->searchable()->sortable()->toggleable(),
-                IconColumn::make('is_active')->boolean()->sortable()->toggleable(),
+                TextColumn::make('is_active')->label('Status')->badge()->formatStateUsing(fn (bool $state): string => $state ? 'Active' : 'Inactive')->color(fn (bool $state): string => $state ? 'success' : 'danger')->sortable()->toggleable(),
             ])
             ->filters([
                 SelectFilter::make('standard_id')->label('Standard')->relationship('standard', 'name'),

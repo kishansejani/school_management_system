@@ -73,11 +73,13 @@ class ThemeSettings extends Page implements HasForms
                         FileUpload::make('logo_path')
                             ->label('School Logo')
                             ->image()
+                            ->imagePreviewHeight('90')
                             ->disk('public')
                             ->directory('branding'),
                         FileUpload::make('favicon_path')
                             ->label('Browser Favicon')
                             ->image()
+                            ->imagePreviewHeight('90')
                             ->disk('public')
                             ->directory('branding'),
                     ]),

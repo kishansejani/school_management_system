@@ -15,8 +15,6 @@ class LibraryBooksTable
     {
         return $table
             ->columns([
-                TextColumn::make('school.name')
-                    ->searchable(),
                 TextColumn::make('title')
                     ->searchable(),
                 TextColumn::make('author')

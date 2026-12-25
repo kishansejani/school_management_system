@@ -15,8 +15,6 @@ class ExpensesTable
     {
         return $table
             ->columns([
-                TextColumn::make('school.name')
-                    ->searchable(),
                 TextColumn::make('expense_category_id')
                     ->numeric()
                     ->sortable(),

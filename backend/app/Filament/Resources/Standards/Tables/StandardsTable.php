@@ -21,7 +21,7 @@ class StandardsTable
                 TextColumn::make('code')->searchable()->sortable()->toggleable(),
                 TextColumn::make('name')->searchable()->sortable()->toggleable(),
                 TextColumn::make('divisions_count')->counts('divisions')->label('Divisions')->sortable()->toggleable(),
-                IconColumn::make('is_active')->boolean()->sortable()->toggleable(),
+                TextColumn::make('is_active')->label('Status')->badge()->formatStateUsing(fn (bool $state): string => $state ? 'Active' : 'Inactive')->color(fn (bool $state): string => $state ? 'success' : 'danger')->sortable()->toggleable(),
             ])
             ->recordActions([
                 EditAction::make(),

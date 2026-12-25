@@ -14,12 +14,11 @@ class ExaminationForm
     {
         return $schema
             ->components([
-                Select::make('school_id')
-                    ->relationship('school', 'name')
-                    ->required(),
-                TextInput::make('academic_year_id')
+                Select::make('academic_year_id')
+                    ->label('Academic Year')
+                    ->options(fn () => \App\Models\AcademicYear::pluck('name', 'id')->toArray())
                     ->required()
-                    ->numeric(),
+                    ->searchable(),
                 TextInput::make('name')
                     ->required(),
                 Select::make('exam_type')

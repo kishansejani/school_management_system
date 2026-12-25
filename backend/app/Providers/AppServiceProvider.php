@@ -8,6 +8,7 @@ use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
+use Filament\Resources\Pages\CreateRecord;
 use Filament\Support\Facades\FilamentView;
 use Filament\Tables\Table;
 use Filament\Tables\View\TablesRenderHook;
@@ -24,8 +25,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        CreateRecord::disableCreateAnother();
         EditAction::configureUsing(fn (EditAction $action): EditAction => $action->iconButton());
-        DeleteAction::configureUsing(fn (DeleteAction $action): DeleteAction => $action->iconButton());
+        DeleteAction::configureUsing(fn (DeleteAction $action): DeleteAction => $action->iconButton()->successNotificationTitle('Record deleted successfully'));
         Select::configureUsing(fn (Select $select): Select => $select->native(false));
 
         Table::configureUsing(function (Table $table): void {

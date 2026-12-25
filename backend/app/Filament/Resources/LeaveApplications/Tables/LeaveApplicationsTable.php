@@ -16,8 +16,6 @@ class LeaveApplicationsTable
     {
         return $table
             ->columns([
-                TextColumn::make('school.name')
-                    ->searchable(),
                 TextColumn::make('student.id')
                     ->searchable(),
                 TextColumn::make('teacher.id')

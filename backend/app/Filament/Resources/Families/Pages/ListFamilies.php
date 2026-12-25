@@ -7,15 +7,9 @@ use App\Filament\Concerns\HasImportExport;
 use App\Filament\Resources\Families\FamilyResource;
 use App\Models\ParentProfile;
 use App\Models\User;
-use Filament\Actions\Action;
-use Filament\Forms\Components\Checkbox;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
+use Filament\Actions\CreateAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Utilities\Get;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -151,82 +145,7 @@ class ListFamilies extends ListRecords
     {
         return [
             ...$this->getImportExportActions(allowImport: true),
-            Action::make('create_family')
-                ->label('New family account')
-                ->icon('heroicon-o-plus')
-                ->color('primary')
-                ->modalWidth('4xl')
-                ->form([
-                    Section::make('Family & Guardian Details')
-                        ->columns(2)
-                        ->schema([
-                            TextInput::make('name')->label('Parent / Guardian Name')->required()->maxLength(120),
-                            TextInput::make('email')->email()->required()->unique(User::class, 'email'),
-                            TextInput::make('phone')->tel()->maxLength(30),
-                            TextInput::make('password')->password()->revealable()->required()->minLength(6),
-                            TextInput::make('occupation')->maxLength(100),
-                            TextInput::make('emergency_contact')->label('Emergency Contact')->tel()->maxLength(30),
-                        ]),
-                    Section::make('Statement settings for this family')
-                        ->columns(2)
-                        ->schema([
-                            Select::make('statement_send_to')
-                                ->label('Send statements to')
-                                ->options(['follow_school' => 'Follow the school', 'primary_parent' => 'Primary parent', 'both_parents' => 'Both parents'])
-                                ->default('follow_school'),
-                            Select::make('statement_deliver_by')
-                                ->label('Deliver by')
-                                ->options(['follow_school' => 'Follow the school', 'email' => 'Email', 'print' => 'Print'])
-                                ->default('follow_school'),
-                            Select::make('statement_language')
-                                ->label('Language')
-                                ->options(['follow_school' => 'Follow the school', 'english' => 'English'])
-                                ->default('follow_school'),
-                            Select::make('statement_email_target')
-                                ->label("Which contact's email gets statements")
-                                ->options(['main_email' => "The family's main email", 'secondary_email' => 'Secondary contact email'])
-                                ->default('main_email'),
-                            Textarea::make('statement_note')
-                                ->label('Statement note')
-                                ->placeholder('Prints on every statement for this family')
-                                ->rows(2)
-                                ->columnSpanFull(),
-                        ]),
-                    Section::make('Billing Address')
-                        ->schema([
-                            Textarea::make('address')->label('Mailing Address')->rows(2),
-                            Checkbox::make('billing_same_as_mailing')
-                                ->label('Billing address is the same as mailing address')
-                                ->default(true)
-                                ->live(),
-                            Textarea::make('billing_address')
-                                ->label('Billing Address')
-                                ->rows(2)
-                                ->visible(fn (Get $get): bool => ! (bool) $get('billing_same_as_mailing')),
-                        ]),
-                ])
-                ->action(function (array $data): void {
-                    $schoolId = Auth::user()?->school_id;
-                    $user = User::create([
-                        'school_id' => $schoolId,
-                        'name' => $data['name'],
-                        'email' => $data['email'],
-                        'phone' => $data['phone'] ?? null,
-                        'role' => UserRole::Parent->value,
-                        'password' => Hash::make($data['password']),
-                        'is_active' => true,
-                    ]);
-
-                    ParentProfile::create([
-                        'school_id' => $schoolId,
-                        'user_id' => $user->id,
-                        'occupation' => $data['occupation'] ?? null,
-                        'emergency_contact' => $data['emergency_contact'] ?? null,
-                        'address' => $data['address'] ?? null,
-                    ]);
-
-                    Notification::make()->title('Family account created')->success()->send();
-                }),
+            CreateAction::make(),
         ];
     }
 }

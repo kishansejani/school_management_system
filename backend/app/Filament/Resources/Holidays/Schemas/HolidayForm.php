@@ -15,9 +15,6 @@ class HolidayForm
     {
         return $schema
             ->components([
-                Select::make('school_id')
-                    ->relationship('school', 'name')
-                    ->required(),
                 TextInput::make('title')
                     ->required(),
                 Select::make('type')

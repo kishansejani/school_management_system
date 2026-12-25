@@ -16,8 +16,6 @@ class TeachersTable
     {
         return $table
             ->columns([
-                TextColumn::make('school.name')
-                    ->searchable(),
                 TextColumn::make('user.name')
                     ->searchable(),
                 TextColumn::make('employee_id')
@@ -32,8 +30,13 @@ class TeachersTable
                 TextColumn::make('salary_base')
                     ->numeric()
                     ->sortable(),
-                IconColumn::make('is_active')
-                    ->boolean(),
+                TextColumn::make('is_active')
+                    ->label('Status')
+                    ->badge()
+                    ->formatStateUsing(fn (bool $state): string => $state ? 'Active' : 'Inactive')
+                    ->color(fn (bool $state): string => $state ? 'success' : 'danger')
+                    ->sortable()
+                    ->toggleable(),
                 TextColumn::make('created_at')
                     ->dateTime()
                     ->sortable()

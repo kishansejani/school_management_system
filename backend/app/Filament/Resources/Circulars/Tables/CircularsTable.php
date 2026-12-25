@@ -16,8 +16,6 @@ class CircularsTable
     {
         return $table
             ->columns([
-                TextColumn::make('school.name')
-                    ->searchable(),
                 TextColumn::make('created_by')
                     ->numeric()
                     ->sortable(),

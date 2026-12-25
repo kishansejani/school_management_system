@@ -15,7 +15,9 @@ trait BelongsToSchool
 
         static::creating(function ($model) {
             if (empty($model->school_id)) {
-                $schoolId = app(TenantContext::class)->getSchoolId();
+                $schoolId = app(TenantContext::class)->getSchoolId()
+                    ?? auth()->user()?->school_id
+                    ?? School::query()->value('id');
                 if ($schoolId !== null) {
                     $model->school_id = $schoolId;
                 }

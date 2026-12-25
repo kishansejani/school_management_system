@@ -15,8 +15,6 @@ class CertificatesTable
     {
         return $table
             ->columns([
-                TextColumn::make('school.name')
-                    ->searchable(),
                 TextColumn::make('student.id')
                     ->searchable(),
                 TextColumn::make('template_id')

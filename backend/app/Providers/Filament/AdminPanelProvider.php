@@ -2,6 +2,7 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Dashboard;
 use App\Http\Middleware\ApplyFilamentTheme;
 use App\Http\Middleware\ResolveSchoolTenant;
 use App\Services\ThemeService;
@@ -11,7 +12,6 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
-use Filament\Pages\Dashboard;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -62,15 +62,15 @@ class AdminPanelProvider extends PanelProvider
                     . '<div style="font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:#64748B;">' . $sub . '</div></div></div>'
                 );
             })
-            ->favicon(! empty($defaultBranding['favicon_path']) ? asset('storage/' . $defaultBranding['favicon_path']) : null)
+            ->favicon(! empty($defaultBranding['favicon_path']) ? asset('storage/' . ltrim($defaultBranding['favicon_path'], '/')) . '?v=' . md5($defaultBranding['favicon_path']) : null)
             ->login()
             ->globalSearch(true)
             ->sidebarCollapsibleOnDesktop()
             ->defaultThemeMode($mode)
             ->darkMode(true)
             ->navigationGroups([
-                NavigationGroup::make('Academics')->collapsible(),
                 NavigationGroup::make('Students & Staff')->collapsible(),
+                NavigationGroup::make('Academics')->collapsible(),
                 NavigationGroup::make('Attendance & Tasks')->collapsible(),
                 NavigationGroup::make('Calendar & Notices')->collapsible(),
                 NavigationGroup::make('Fees & Accounting')->collapsible(),
@@ -86,9 +86,14 @@ class AdminPanelProvider extends PanelProvider
                 PanelsRenderHook::HEAD_END,
                 function (): HtmlString {
                     $schoolId = auth()->user()?->school_id;
-                    $theme = app(ThemeService::class)->getThemeForSchool($schoolId);
+                    $themeService = app(ThemeService::class);
+                    $theme = $themeService->getThemeForSchool($schoolId);
+                    $branding = $themeService->getBranding($schoolId);
 
-                    return new HtmlString(view('filament.theme.admin-shell', ['theme' => $theme])->render());
+                    return new HtmlString(view('filament.theme.admin-shell', [
+                        'theme' => $theme,
+                        'branding' => $branding,
+                    ])->render());
                 }
             )
             ->renderHook(

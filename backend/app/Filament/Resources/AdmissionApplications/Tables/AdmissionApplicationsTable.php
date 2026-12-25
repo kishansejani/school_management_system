@@ -15,8 +15,6 @@ class AdmissionApplicationsTable
     {
         return $table
             ->columns([
-                TextColumn::make('school.name')
-                    ->searchable(),
                 TextColumn::make('academic_year_id')
                     ->numeric()
                     ->sortable(),

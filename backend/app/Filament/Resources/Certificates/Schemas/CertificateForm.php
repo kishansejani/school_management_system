@@ -13,14 +13,13 @@ class CertificateForm
     {
         return $schema
             ->components([
-                Select::make('school_id')
-                    ->relationship('school', 'name')
-                    ->required(),
                 Select::make('student_id')
                     ->relationship('student', 'id')
                     ->required(),
-                TextInput::make('template_id')
-                    ->numeric(),
+                Select::make('template_id')
+                    ->label('Template')
+                    ->options(fn () => \App\Models\CertificateTemplate::pluck('name', 'id')->toArray())
+                    ->searchable(),
                 Select::make('type')
                     ->options([
             'bonafide' => 'Bonafide',

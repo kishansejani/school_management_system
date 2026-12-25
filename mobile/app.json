@@ -5,7 +5,10 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "scheme": "sms-erp",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.schoolmanagement.erp"
+    },
     "plugins": [
       "expo-router",
       "expo-secure-store",

@@ -12,9 +12,6 @@ class LibraryBookForm
     {
         return $schema
             ->components([
-                Select::make('school_id')
-                    ->relationship('school', 'name')
-                    ->required(),
                 TextInput::make('title')
                     ->required(),
                 TextInput::make('author'),

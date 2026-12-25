@@ -16,9 +16,6 @@ class CircularForm
     {
         return $schema
             ->components([
-                Select::make('school_id')
-                    ->relationship('school', 'name')
-                    ->required(),
                 TextInput::make('created_by')
                     ->required()
                     ->numeric(),

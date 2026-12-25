@@ -13,14 +13,15 @@ class PaymentForm
     {
         return $schema
             ->components([
-                Select::make('school_id')
-                    ->relationship('school', 'name')
-                    ->required(),
                 Select::make('student_id')
                     ->relationship('student', 'id')
                     ->required(),
-                TextInput::make('fee_installment_id')
-                    ->numeric(),
+                Select::make('fee_installment_id')
+                    ->label('Fee Installment')
+                    ->options(fn () => \App\Models\FeeInstallment::all()->mapWithKeys(fn ($i) => [
+                        $i->id => '#' . $i->id . ' (' . ($i->due_date?->format('d M Y') ?? 'No date') . ' - ₹' . $i->amount . ')',
+                    ])->toArray())
+                    ->searchable(),
                 TextInput::make('receipt_number')
                     ->required(),
                 TextInput::make('total_amount')

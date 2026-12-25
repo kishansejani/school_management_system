@@ -25,7 +25,7 @@ class SchoolsTable
                 TextColumn::make('city')->searchable()->sortable()->toggleable(),
                 TextColumn::make('phone')->searchable()->toggleable(),
                 TextColumn::make('subscription_plan')->badge()->sortable()->toggleable(),
-                IconColumn::make('is_active')->boolean()->sortable()->toggleable(),
+                TextColumn::make('is_active')->label('Status')->badge()->formatStateUsing(fn (bool $state): string => $state ? 'Active' : 'Inactive')->color(fn (bool $state): string => $state ? 'success' : 'danger')->sortable()->toggleable(),
                 TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
