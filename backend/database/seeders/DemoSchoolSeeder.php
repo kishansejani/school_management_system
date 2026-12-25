@@ -146,5 +146,94 @@ class DemoSchoolSeeder extends Seeder
                 ]
             );
         }
+
+        // 8. Sample Teacher, Parent, Student, Fee Categories, Chart of Accounts, Grades & Holiday
+        $academicYear = AcademicYear::withoutGlobalScopes()->where('school_id', $school->id)->where('is_current', true)->first();
+        $std1 = Standard::withoutGlobalScopes()->where('school_id', $school->id)->where('code', 'STD1')->first();
+        $div1A = Division::withoutGlobalScopes()->where('standard_id', $std1?->id)->where('name', 'A')->first();
+
+        if ($teacherUserId) {
+            \App\Models\Teacher::withoutGlobalScopes()->updateOrCreate(
+                ['school_id' => $school->id, 'user_id' => $teacherUserId],
+                [
+                    'employee_id' => 'TCH-001',
+                    'qualification' => 'M.Sc., B.Ed.',
+                    'specialization' => 'Mathematics',
+                    'joining_date' => '2024-06-01',
+                    'salary_base' => 35000,
+                    'is_active' => true,
+                ]
+            );
+        }
+
+        $parentUser = User::where('email', 'parent@gmail.com')->first();
+        $studentUser = User::where('email', 'student@gmail.com')->first();
+
+        if ($parentUser && $studentUser && $academicYear && $std1 && $div1A) {
+            $parentProfile = \App\Models\ParentProfile::withoutGlobalScopes()->updateOrCreate(
+                ['school_id' => $school->id, 'user_id' => $parentUser->id],
+                ['occupation' => 'Business', 'emergency_contact' => '9000000005', 'address' => 'Ahmedabad']
+            );
+
+            $student = \App\Models\Student::withoutGlobalScopes()->updateOrCreate(
+                ['school_id' => $school->id, 'admission_number' => 'JCS-2026-0001'],
+                [
+                    'user_id' => $studentUser->id,
+                    'academic_year_id' => $academicYear->id,
+                    'standard_id' => $std1->id,
+                    'division_id' => $div1A->id,
+                    'roll_number' => '1',
+                    'first_name' => 'Aarav',
+                    'last_name' => 'Patel',
+                    'gender' => 'male',
+                    'admission_date' => '2026-04-01',
+                    'status' => 'active',
+                ]
+            );
+
+            $parentProfile->students()->syncWithoutDetaching([
+                $student->id => ['relationship' => 'father', 'is_primary' => true],
+            ]);
+
+            app(\App\Services\QrCodeService::class)->getOrCreateForStudent($student);
+        }
+
+        foreach ([
+            ['name' => 'Tuition Fee', 'code' => 'TUI'],
+            ['name' => 'Admission Fee', 'code' => 'ADM'],
+            ['name' => 'Examination Fee', 'code' => 'EXM'],
+            ['name' => 'Transport Fee', 'code' => 'TRN'],
+            ['name' => 'Library Fee', 'code' => 'LIB'],
+        ] as $cat) {
+            \App\Models\FeeCategory::withoutGlobalScopes()->updateOrCreate(
+                ['school_id' => $school->id, 'code' => $cat['code']],
+                ['name' => $cat['name']]
+            );
+        }
+
+        foreach ([
+            ['code' => '1001', 'name' => 'Cash & Bank', 'type' => 'asset'],
+            ['code' => '4001', 'name' => 'Student Fee Income', 'type' => 'income'],
+            ['code' => '5001', 'name' => 'Staff Salaries', 'type' => 'expense'],
+            ['code' => '5002', 'name' => 'Utilities & Maintenance', 'type' => 'expense'],
+        ] as $acc) {
+            \App\Models\ChartOfAccount::withoutGlobalScopes()->updateOrCreate(
+                ['school_id' => $school->id, 'code' => $acc['code']],
+                ['name' => $acc['name'], 'type' => $acc['type']]
+            );
+        }
+
+        foreach ([
+            ['name' => 'A+', 'min_percentage' => 90, 'max_percentage' => 100, 'grade_point' => 10],
+            ['name' => 'A', 'min_percentage' => 80, 'max_percentage' => 89.99, 'grade_point' => 9],
+            ['name' => 'B', 'min_percentage' => 60, 'max_percentage' => 79.99, 'grade_point' => 8],
+            ['name' => 'C', 'min_percentage' => 40, 'max_percentage' => 59.99, 'grade_point' => 6],
+            ['name' => 'F', 'min_percentage' => 0, 'max_percentage' => 39.99, 'grade_point' => 0],
+        ] as $grade) {
+            \App\Models\Grade::withoutGlobalScopes()->updateOrCreate(
+                ['school_id' => $school->id, 'name' => $grade['name']],
+                $grade
+            );
+        }
     }
 }

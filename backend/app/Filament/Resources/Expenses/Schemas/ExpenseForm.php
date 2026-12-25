@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Filament\Resources\Expenses\Schemas;
+
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Schemas\Schema;
+
+class ExpenseForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Select::make('school_id')
+                    ->relationship('school', 'name')
+                    ->required(),
+                TextInput::make('expense_category_id')
+                    ->required()
+                    ->numeric(),
+                TextInput::make('amount')
+                    ->required()
+                    ->numeric(),
+                DatePicker::make('expense_date')
+                    ->required(),
+                TextInput::make('vendor'),
+                Textarea::make('description')
+                    ->columnSpanFull(),
+                TextInput::make('voucher_number'),
+                TextInput::make('approved_by')
+                    ->numeric(),
+            ]);
+    }
+}
