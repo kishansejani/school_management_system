@@ -100,11 +100,22 @@ class AdminPanelProvider extends PanelProvider
 <script>
     (function() {
         var mode = '{$mode}';
-        if (!localStorage.getItem('sms_theme_locked')) {
-            localStorage.setItem('theme', mode);
-            localStorage.setItem('sms_theme_locked', '1');
+        if (mode === 'light') {
+            localStorage.setItem('theme', 'light');
+            document.documentElement.classList.remove('dark');
+        } else if (mode === 'dark') {
+            localStorage.setItem('theme', 'dark');
+            document.documentElement.classList.add('dark');
         }
     })();
+    document.addEventListener('DOMContentLoaded', function() {
+        var mode = '{$mode}';
+        if (mode === 'light') {
+            document.documentElement.classList.remove('dark');
+        } else if (mode === 'dark') {
+            document.documentElement.classList.add('dark');
+        }
+    });
 </script>
 <style>
     :root {
@@ -118,10 +129,12 @@ class AdminPanelProvider extends PanelProvider
         --jc-header-text: {$headerText};
     }
     html:not(.dark) body,
-    html:not(.dark) .fi-layout {
+    html:not(.dark) .fi-layout,
+    html:not(.dark) .fi-main-ctn {
         background-color: #F4F6FA !important;
+        color: #0F1E3D !important;
     }
-    /* Primary & Secondary Pill Buttons (Image 5 & 6) */
+    /* Primary & Secondary Pill Buttons (Image 2 & 3) */
     .fi-btn.fi-color-primary,
     button[type="submit"].fi-btn {
         background-color: var(--jc-primary) !important;
@@ -138,7 +151,7 @@ class AdminPanelProvider extends PanelProvider
         color: var(--jc-primary) !important;
         border-radius: 9999px !important;
     }
-    /* Sidebar (Image 3 & 6) */
+    /* Sidebar (Image 2) */
     .fi-sidebar {
         background-color: var(--jc-sidebar-bg) !important;
         color: var(--jc-sidebar-text) !important;
@@ -166,18 +179,28 @@ class AdminPanelProvider extends PanelProvider
     .fi-sidebar .fi-sidebar-item-active > a .fi-sidebar-item-icon {
         color: #ffffff !important;
     }
-    /* Top Header (Image 3) */
+    /* Top Header */
+    .fi-topbar,
     .fi-topbar > nav {
         background-color: var(--jc-header-bg) !important;
         color: var(--jc-header-text) !important;
         border-bottom: 1px solid #E5E7EB !important;
     }
-    /* Table & Card Look (Image 5) */
+    .fi-topbar * {
+        color: var(--jc-header-text);
+    }
+    /* Table & Card Look (Image 3) */
     .fi-ta-ctn,
     .fi-section {
+        background-color: #ffffff !important;
         border-radius: 16px !important;
         border: 1px solid #E5E7EB !important;
         box-shadow: 0 2px 10px rgba(15, 30, 61, 0.04) !important;
+    }
+    .fi-ta-header-cell {
+        background-color: #F8FAFC !important;
+        color: #475569 !important;
+        font-weight: 600 !important;
     }
     .fi-pagination-item-active > button {
         background-color: var(--jc-primary) !important;
